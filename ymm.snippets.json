@@ -1,0 +1,49 @@
+﻿{
+   "Define Class": {
+      "prefix": "class",
+      "body": [
+         "define class ${1:NAME}: {",
+         "\t#public:",
+         "\t\t$0",
+         "\t#private:",
+         "\t\t",
+         "\t#protected:",
+         "\t\t",
+         "}"
+      ],
+      "description": "Template for a y-- class with mandatory access modifiers"
+   },
+   "Try Catch Block": {
+      "prefix": "try",
+      "body": [
+         "try: {",
+         "\t$1",
+         "}",
+         "catch ${2:Error} do: {",
+         "\t$3",
+         "}",
+         "else do: {",
+         "\t$4",
+         "}",
+         "finally do: {",
+         "\t$0",
+         "}"
+      ],
+      "description": "Template for a complete try-catch-else-finally block"
+   },
+   "Switch Statement": {
+      "prefix": "switch",
+      "body": [
+         "switch (${1:eval}): {",
+         "\tcase ${2:1} then do: {",
+         "\t\t$3",
+         "\t}",
+         "\tdefault do: {",
+         "\t\t$0",
+         "\t\tbreak",
+         "\t}",
+         "}"
+      ],
+      "description": "Template for a reactive switch statement"
+   }
+}
