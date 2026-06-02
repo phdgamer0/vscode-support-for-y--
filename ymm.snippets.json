@@ -1,4 +1,4 @@
-﻿{
+{
    "Define Class": {
       "prefix": "class",
       "body": [
@@ -34,7 +34,7 @@
    "Switch Statement": {
       "prefix": "switch",
       "body": [
-         "switch (${1:eval}): {",
+         "switch ${1:eval}: {",
          "\tcase ${2:1} then do: {",
          "\t\t$3",
          "\t}",
