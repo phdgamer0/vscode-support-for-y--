@@ -1,43 +1,52 @@
 {
-  "name": "y-minus-minus",
-  "displayName": "y-- Language Support",
-  "description": "Official syntax highlighting and snippets for the y-- programming language.",
-  "version": "1.0.0",
-  "publisher": "yazdan",
-  "icon": "icons/extension-logo.png",
-  "engines": {
-    "vscode": "^1.80.0"
-  },
-  "categories": [
-    "Programming Languages",
-    "Snippets"
-  ],
-  "contributes": {
-    "languages": [
-      {
-        "id": "ymm",
-        "extensions": [
-          ".ymm"
-        ],
-        "configuration": "./ymm.language-configuration.json",
-        "icon": {
-          "light": "./icons/y-logo.png",
-          "dark": "./icons/y-logo.png"
-        }
-      }
-    ],
-    "grammars": [
-      {
-        "language": "ymm",
-        "scopeName": "source.ymm",
-        "path": "./ymm.tmLanguage.json"
-      }
-    ],
-    "snippets": [
-      {
-        "language": "ymm",
-        "path": "./ymm.snippets.json"
-      }
-    ]
-  }
+	"name": "y-minus-minus",
+	"displayName": "y-- Language Support",
+	"description": "Official syntax highlighting and snippets for the y-- programming language.",
+	"version": "1.0.0",
+	"publisher": "yazdan",
+	"icon": "icons/extension-logo.png",
+	"engines": {
+		"vscode": "^1.75.0"
+	},
+	"categories": [
+		"Programming Languages",
+		"Snippets"
+	],
+	"contributes": {
+		"languages": [
+			{
+				"id": "ymm",
+				"aliases": [
+					"y--",
+					"ymm"
+				],
+				"extensions": [
+					".ymm"
+				],
+				"configuration": "./ymm.language-configuration.json",
+				"icon": {
+					"light": "./icons/y-logo.png",
+					"dark": "./icons/y-logo.png"
+				}
+			}
+		],
+		"grammars": [
+			{
+				"language": "ymm",
+				"scopeName": "source.ymm",
+				"path": "./ymm.tmLanguage.json"
+			}
+		],
+		"snippets": [
+			{
+				"language": "ymm",
+				"path": "./ymm.snippets.json"
+			}
+		]
+	},
+	"__metadata": {
+		"installedTimestamp": 1771536559597,
+		"targetPlatform": "undefined",
+		"size": 355371
+	}
 }
