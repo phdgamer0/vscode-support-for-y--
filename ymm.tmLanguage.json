@@ -1,116 +1,155 @@
-﻿{
+{
+    "$schema": "https://raw.githubusercontent.com/martinring/tmlanguage/master/tmlanguage.json",
     "name": "y--",
     "scopeName": "source.ymm",
-    "fileTypes": [ "ymm", ".ymm" ],
     "patterns": [
-        {
-            "name": "comment.line.tilde",
-            "match": "~.*$"
-        },
-        {
-            "name": "comment.block",
-            "begin": "`",
-            "end": "`"
-        },
-        {
-            "name": "string.quoted.double",
-            "begin": "\"",
-            "end": "\"",
+        { "include": "#comments" },
+        { "include": "#strings" },
+        { "include": "#definitions" },
+        { "include": "#keywords" },
+        { "include": "#types" },
+        { "include": "#constants" },
+        { "include": "#variables" }
+    ],
+    "repository": {
+        "comments": {
             "patterns": [
                 {
-                    "name": "constant.character.escape",
-                    "match": "\\\\."
+                    "name": "comment.line.tilde",
+                    "match": "~.*$"
+                },
+                {
+                    "name": "comment.block",
+                    "begin": "`",
+                    "end": "`"
                 }
             ]
         },
-        {
-            "name": "string.quoted.single",
-            "begin": "'",
-            "end": "'",
+        "strings": {
             "patterns": [
                 {
-                    "name": "constant.character.escape",
-                    "match": "\\\\."
+                    "name": "string.quoted.double",
+                    "begin": "\"",
+                    "end": "\"",
+                    "patterns": [
+                        { "name": "constant.character.escape", "match": "\\\\." }
+                    ]
+                },
+                {
+                    "name": "string.quoted.single",
+                    "begin": "'",
+                    "end": "'",
+                    "patterns": [
+                        { "name": "constant.character.escape", "match": "\\\\." }
+                    ]
                 }
             ]
         },
-        {
-            "match": "\\b(class|inherits)\\s+([a-zA-Z_][a-zA-Z0-9_]*)",
-            "captures": {
-                "1": { "name": "storage.type.class" },
-                "2": { "name": "entity.name.type.class" }
-            }
+        "definitions": {
+            "patterns": [
+                {
+                    "match": "\\b(class|inherits)\\s+([a-zA-Z_][a-zA-Z0-9_]*)",
+                    "captures": {
+                        "1": { "name": "storage.type.class" },
+                        "2": { "name": "entity.name.type.class" }
+                    }
+                },
+                {
+                    "match": "\\b(let)\\s+(const\\s+)?([a-zA-Z_][a-zA-Z0-9_]*|self\\.[a-zA-Z_][a-zA-Z0-9_]*|obj\\.[a-zA-Z_][a-zA-Z0-9_]*)",
+                    "captures": {
+                        "1": { "name": "storage.modifier" },
+                        "2": { "name": "storage.modifier" },
+                        "3": { "name": "variable.other" }
+                    }
+                },
+                {
+                    "match": "\\b(define)\\s+(cached\\s+)?(function|lambda)\\s+([a-zA-Z_][a-zA-Z0-9_]*)",
+                    "captures": {
+                        "1": { "name": "keyword.other" },
+                        "2": { "name": "storage.modifier" },
+                        "3": { "name": "keyword.other" },
+                        "4": { "name": "entity.name.function" }
+                    }
+                },
+                {
+                    "match": "\\b([a-zA-Z_][a-zA-Z0-9_]*)\\s*(?=[(])",
+                    "captures": {
+                        "1": { "name": "entity.name.function" }
+                    }
+                }
+            ]
         },
-        {
-            "match": "\\b(let)\\s+(const\\s+)?([a-zA-Z_][a-zA-Z0-9_]*|self\\.[a-zA-Z_][a-zA-Z0-9_]*|obj\\.[a-zA-Z_][a-zA-Z0-9_]*)",
-            "captures": {
-                "1": { "name": "storage.modifier" },
-                "2": { "name": "storage.modifier" },
-                "3": { "name": "variable.other" }
-            }
+        "keywords": {
+            "patterns": [
+                {
+                    "name": "keyword.control",
+                    "match": "\\b(if|elif|else|switch|case|then|default|do|for|while|skip|try|catch|finally|throw|return|break|continue|omit|with)\\b"
+                },
+                {
+                    "name": "keyword.other",
+                    "match": "\\b(import|from|assert|is|in)\\b"
+                },
+                {
+                    "name": "keyword.operator.logical",
+                    "match": "\\b(and|or|not|nand|nor|xor|nxor)\\b"
+                },
+                {
+                    "name": "storage.modifier",
+                    "match": "\\b(let|const|define|function|lambda|class|inherits|cached|delete|public|private|protected)\\b"
+                },
+                {
+                    "name": "storage.modifier",
+                    "match": "\\b(public|private|protected)\\b"
+                }
+            ]
         },
-        {
-            "match": "\\b(define)\\s+(cached\\s+)?(function|lambda)\\s+([a-zA-Z_][a-zA-Z0-9_]*)",
-            "captures": {
-                "1": { "name": "keyword.other" },
-                "2": { "name": "storage.modifier" },
-                "3": { "name": "keyword.other" },
-                "4": { "name": "entity.name.function" }
-            }
+        "types": {
+            "patterns": [
+                {
+                    "name": "support.type",
+                    "match": "\\b(int|float|string|bool|list|set|dict|tuple|vector|range)\\b"
+                }
+            ]
         },
-        {
-            "match": "\\b([a-zA-Z_][a-zA-Z0-9_]*)\\s*(?=\\()",
-            "captures": {
-                "1": { "name": "entity.name.function" }
-            }
+        "constants": {
+            "patterns": [
+                {
+                    "name": "constant.language",
+                    "match": "\\b(true|false|None)\\b"
+                },
+                {
+                    "name": "constant.numeric",
+                    "match": "\\b0[xX][0-9a-fA-F]+\\b"
+                },
+                {
+                    "name": "constant.numeric",
+                    "match": "\\b0[bB][01]+\\b"
+                },
+                {
+                    "name": "constant.numeric",
+                    "match": "\\b\\d+(\\.\\d+)?([fF])?\\b"
+                },
+                {
+                    "name": "constant.other",
+                    "match": "\\b[A-Z][A-Z0-9_]*\\b"
+                }
+            ]
         },
-        {
-            "name": "keyword.control",
-            "match": "\\b(if|elif|else|switch|case|then|default|do|for|while|skip|try|catch|finally|throw|return|break|continue|omit)\\b"
-        },
-        {
-            "name": "keyword.other",
-            "match": "\\b(import|from|assert|is|in)\\b"
-        },
-        {
-            "name": "storage.modifier",
-            "match": "\\b(let|const|define|function|lambda|class|inherits|cached|delete)\\b"
-        },
-        {
-            "name": "constant.language",
-            "match": "\\b(true|false|None)\\b"
-        },
-        {
-            "name": "keyword.operator.logical",
-            "match": "\\b(and|or|not|nand|nor|xor|nxor)\\b"
-        },
-        {
-            "name": "storage.modifier",
-            "match": "\\b(public|private|protected)\\b"
-        },
-        {
-            "name": "support.type",
-            "match": "\\b(int|float|string|bool|list|set|dict|tuple|vector)\\b"
-        },
-        {
-            "name": "constant.numeric",
-            "match": "\\b\\d+(\\.\\d+)?\\b"
-        },
-        {
-            "name": "constant.other",
-            "match": "\\b[A-Z][A-Z0-9_]*\\b"
-        },
-        {
-            "match": "([@$]?[a-zA-Z_][a-zA-Z0-9_]*)(?=\\s*(?:,|\\)))",
-            "captures": {
-                "1": { "name": "variable.parameter" }
-            }
-        },
-        {
-            "match": "\\b([a-zA-Z_][a-zA-Z0-9_]*)\\b",
-            "captures": {
-                "1": { "name": "variable.other.local" }
-            }
+        "variables": {
+            "patterns": [
+                {
+                    "match": "([@$]?[a-zA-Z_][a-zA-Z0-9_]*)(?=\\s*(?:,|[)]))",
+                    "captures": {
+                        "1": { "name": "variable.parameter" }
+                    }
+                },
+                {
+                    "match": "\\b([a-zA-Z_][a-zA-Z0-9_]*)\\b",
+                    "captures": {
+                        "1": { "name": "variable.other.local" }
+                    }
+                }
+            ]
         }
-    ]
+    }
 }
