@@ -1,0 +1,24 @@
+~ Enums are classes that inherit Enum; library names are imported one by one.
+import Abs from Math
+
+define class Color: inherits Enum: {
+    #public:
+        let RED
+        let GREEN
+        let BLUE = 10
+    #protected:
+    #private:
+}
+
+define function name_of(c): {
+    switch c: {
+        case Color.RED then do: { return "red" }
+        case Color.GREEN then do: { return "green" }
+        default do: { return "blue" }
+    }
+}
+
+define function main(): {
+    let const LIMIT = 0xFF
+    println(name_of(Color.GREEN), name_of(Color.BLUE), Abs(-3), LIMIT)
+}

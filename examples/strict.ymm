@@ -1,0 +1,27 @@
+#mode=strict
+~ Strict mode: every parameter, result and field has a type.
+~ A strict file can be compiled to typed C++ with `ymm --emit-cpp`.
+define class Counter: {
+    #public:
+        let self.total: int = 0
+        define function __construct__(start: int) -> object: { self.total = start }
+        define function add(n: int) -> None: { self.total += n }
+    #protected:
+    #private:
+}
+
+define cached function fib(n: int) -> int: {
+    if n < 2: { return n }
+    return fib(n - 1) + fib(n - 2)
+}
+
+define function apply(f: function[(int) -> int], x: int) -> int: { return f(x) }
+
+define function main() -> None: {
+    let c := Counter(10)
+    let xs: list[int] = [1, 2, 3]
+    for x in xs do: { c.add(x) }
+    let maybe: int | None = None
+    println(c.total, fib(30), maybe)
+    println(apply(define lambda function(n: int) -> int: { return n * 2 }, 21))
+}

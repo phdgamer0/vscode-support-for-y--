@@ -1,0 +1,5 @@
+~ The smallest program: `main` runs automatically.
+define function main(): {
+    let name = "world"
+    println(f"hello, {name}!")
+}

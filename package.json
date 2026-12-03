@@ -2,7 +2,7 @@
 	"name": "y-minus-minus",
 	"displayName": "y-- Language Support",
 	"description": "Official syntax highlighting and snippets for the y-- programming language.",
-	"version": "1.0.0",
+	"version": "1.1.0",
 	"publisher": "yazdan",
 	"icon": "icons/extension-logo.png",
 	"engines": {

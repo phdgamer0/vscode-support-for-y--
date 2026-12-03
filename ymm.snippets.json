@@ -1,17 +1,114 @@
 {
+   "Main Function": {
+      "prefix": "main",
+      "body": [
+         "define function main(): {",
+         "\t$0",
+         "}"
+      ],
+      "description": "Program entry point; main runs automatically"
+   },
+   "Strict Program": {
+      "prefix": "strict",
+      "body": [
+         "#mode=strict",
+         "",
+         "define function main() -> None: {",
+         "\t$0",
+         "}"
+      ],
+      "description": "A strict-mode file: every parameter, result and field has a type"
+   },
+   "Define Function": {
+      "prefix": "fn",
+      "body": [
+         "define function ${1:name}(${2:args}): {",
+         "\t$0",
+         "}"
+      ],
+      "description": "Function definition"
+   },
+   "Define Typed Function": {
+      "prefix": "fnt",
+      "body": [
+         "define function ${1:name}(${2:x}: ${3:int}) -> ${4:int}: {",
+         "\t${0:return x}",
+         "}"
+      ],
+      "description": "Function with parameter and result types"
+   },
+   "Lambda": {
+      "prefix": "lambda",
+      "body": [
+         "define lambda function(${1:x}): { return ${0:x} }"
+      ],
+      "description": "Anonymous function"
+   },
    "Define Class": {
       "prefix": "class",
       "body": [
          "define class ${1:NAME}: {",
          "\t#public:",
-         "\t\t$0",
-         "\t#private:",
-         "\t\t",
+         "\t\tdefine function __construct__(${2}): {",
+         "\t\t\t$0",
+         "\t\t}",
          "\t#protected:",
-         "\t\t",
+         "\t#private:",
          "}"
       ],
-      "description": "Template for a y-- class with mandatory access modifiers"
+      "description": "Class with the three access sections"
+   },
+   "Define Enum": {
+      "prefix": "enum",
+      "body": [
+         "define class ${1:NAME}: inherits Enum: {",
+         "\t#public:",
+         "\t\tlet ${2:FIRST}",
+         "\t\tlet ${3:SECOND}",
+         "\t#protected:",
+         "\t#private:",
+         "}"
+      ],
+      "description": "Enum: a class that inherits Enum"
+   },
+   "If Else": {
+      "prefix": "if",
+      "body": [
+         "if ${1:true}: {",
+         "\t$2",
+         "}",
+         "else: {",
+         "\t$0",
+         "}"
+      ],
+      "description": "if / else"
+   },
+   "For Each": {
+      "prefix": "for",
+      "body": [
+         "for ${1:x} in ${2:range(10)} do: {",
+         "\t$0",
+         "}"
+      ],
+      "description": "Loop over a collection or range"
+   },
+   "C-style For": {
+      "prefix": "fori",
+      "body": [
+         "for let ${1:i} = 0 if ${1:i} < ${2:10} then ${1:i}++ do: {",
+         "\t$0",
+         "}"
+      ],
+      "description": "Loop with start, condition and step"
+   },
+   "While": {
+      "prefix": "while",
+      "body": [
+         "while ${1:true} do: {",
+         "\t${0:break}",
+         "}"
+      ],
+      "description": "while loop"
    },
    "Try Catch Block": {
       "prefix": "try",
@@ -19,31 +116,41 @@
          "try: {",
          "\t$1",
          "}",
-         "catch ${2:Error} do: {",
-         "\t$3",
-         "}",
-         "else do: {",
+         "catch ${2:Error} as ${3:e} do: {",
          "\t$4",
          "}",
          "finally do: {",
          "\t$0",
          "}"
       ],
-      "description": "Template for a complete try-catch-else-finally block"
+      "description": "try / catch / finally"
    },
    "Switch Statement": {
       "prefix": "switch",
       "body": [
-         "switch ${1:eval}: {",
+         "switch ${1:1}: {",
          "\tcase ${2:1} then do: {",
          "\t\t$3",
          "\t}",
          "\tdefault do: {",
          "\t\t$0",
-         "\t\tbreak",
          "\t}",
          "}"
       ],
-      "description": "Template for a reactive switch statement"
+      "description": "switch with a case and a default"
+   },
+   "Import Name": {
+      "prefix": "import",
+      "body": [
+         "import ${1:Abs} from ${2:Math}"
+      ],
+      "description": "Import one name from a library or file"
+   },
+   "Print Line": {
+      "prefix": "pl",
+      "body": [
+         "println(${0:1})"
+      ],
+      "description": "println"
    }
 }

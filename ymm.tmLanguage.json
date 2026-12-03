@@ -4,43 +4,84 @@
     "scopeName": "source.ymm",
     "patterns": [
         { "include": "#comments" },
+        { "include": "#pragmas" },
         { "include": "#strings" },
         { "include": "#definitions" },
         { "include": "#keywords" },
-        { "include": "#types" },
         { "include": "#constants" },
+        { "include": "#types" },
+        { "include": "#builtins" },
+        { "include": "#calls" },
+        { "include": "#operators" },
         { "include": "#variables" }
     ],
     "repository": {
         "comments": {
             "patterns": [
+                { "name": "comment.line.tilde.ymm", "match": "~.*$" },
+                { "name": "comment.block.ymm", "begin": "`", "end": "`" }
+            ]
+        },
+        "pragmas": {
+            "patterns": [
                 {
-                    "name": "comment.line.tilde",
-                    "match": "~.*$"
+                    "match": "^\\s*(#mode)\\s*(=)\\s*(strict|dynamic)\\b",
+                    "captures": {
+                        "1": { "name": "keyword.control.directive.ymm" },
+                        "2": { "name": "keyword.operator.assignment.ymm" },
+                        "3": { "name": "constant.language.mode.ymm" }
+                    }
                 },
-                {
-                    "name": "comment.block",
-                    "begin": "`",
-                    "end": "`"
-                }
+                { "name": "storage.modifier.access.ymm", "match": "#(public|private|protected):" }
             ]
         },
         "strings": {
             "patterns": [
                 {
-                    "name": "string.quoted.double",
-                    "begin": "\"",
+                    "name": "string.interpolated.double.ymm",
+                    "begin": "\\b[fF]\"",
                     "end": "\"",
-                    "patterns": [
-                        { "name": "constant.character.escape", "match": "\\\\." }
-                    ]
+                    "patterns": [ { "include": "#escapes" }, { "include": "#interpolation" } ]
                 },
                 {
-                    "name": "string.quoted.single",
+                    "name": "string.interpolated.single.ymm",
+                    "begin": "\\b[fF]'",
+                    "end": "'",
+                    "patterns": [ { "include": "#escapes" }, { "include": "#interpolation" } ]
+                },
+                {
+                    "name": "string.quoted.double.ymm",
+                    "begin": "\"",
+                    "end": "\"",
+                    "patterns": [ { "include": "#escapes" } ]
+                },
+                {
+                    "name": "string.quoted.single.ymm",
                     "begin": "'",
                     "end": "'",
+                    "patterns": [ { "include": "#escapes" } ]
+                }
+            ]
+        },
+        "escapes": {
+            "patterns": [ { "name": "constant.character.escape.ymm", "match": "\\\\." } ]
+        },
+        "interpolation": {
+            "patterns": [
+                {
+                    "name": "meta.interpolation.ymm",
+                    "begin": "\\{",
+                    "end": "\\}",
+                    "beginCaptures": { "0": { "name": "punctuation.section.interpolation.begin.ymm" } },
+                    "endCaptures": { "0": { "name": "punctuation.section.interpolation.end.ymm" } },
                     "patterns": [
-                        { "name": "constant.character.escape", "match": "\\\\." }
+                        { "include": "#interpolation" },
+                        { "include": "#keywords" },
+                        { "include": "#constants" },
+                        { "include": "#builtins" },
+                        { "include": "#calls" },
+                        { "include": "#operators" },
+                        { "include": "#variables" }
                     ]
                 }
             ]
@@ -48,33 +89,38 @@
         "definitions": {
             "patterns": [
                 {
-                    "match": "\\b(class|inherits)\\s+([a-zA-Z_][a-zA-Z0-9_]*)",
+                    "match": "\\b(define)\\s+(class)\\s+([A-Za-z_][A-Za-z0-9_]*)",
                     "captures": {
-                        "1": { "name": "storage.type.class" },
-                        "2": { "name": "entity.name.type.class" }
+                        "1": { "name": "storage.type.ymm" },
+                        "2": { "name": "storage.type.class.ymm" },
+                        "3": { "name": "entity.name.type.class.ymm" }
                     }
                 },
                 {
-                    "match": "\\b(let)\\s+(const\\s+)?([a-zA-Z_][a-zA-Z0-9_]*|self\\.[a-zA-Z_][a-zA-Z0-9_]*|obj\\.[a-zA-Z_][a-zA-Z0-9_]*)",
+                    "begin": "\\b(inherits)\\b",
+                    "end": "(?=[:{]|$)",
+                    "beginCaptures": { "1": { "name": "storage.modifier.ymm" } },
+                    "patterns": [
+                        { "name": "entity.other.inherited-class.ymm", "match": "[A-Za-z_][A-Za-z0-9_]*" }
+                    ]
+                },
+                {
+                    "match": "\\b(define)\\s+((?:(?:cached|lambda|const)\\s+)*)(function)\\s+([A-Za-z_][A-Za-z0-9_]*)",
                     "captures": {
-                        "1": { "name": "storage.modifier" },
-                        "2": { "name": "storage.modifier" },
-                        "3": { "name": "variable.other" }
+                        "1": { "name": "storage.type.ymm" },
+                        "2": { "name": "storage.modifier.ymm" },
+                        "3": { "name": "storage.type.function.ymm" },
+                        "4": { "name": "entity.name.function.ymm" }
                     }
                 },
                 {
-                    "match": "\\b(define)\\s+(cached\\s+)?(function|lambda)\\s+([a-zA-Z_][a-zA-Z0-9_]*)",
+                    "match": "\\b(let)\\s+((?:const\\s+)?)(?:(self|obj)(\\.))?([A-Za-z_][A-Za-z0-9_]*)",
                     "captures": {
-                        "1": { "name": "keyword.other" },
-                        "2": { "name": "storage.modifier" },
-                        "3": { "name": "keyword.other" },
-                        "4": { "name": "entity.name.function" }
-                    }
-                },
-                {
-                    "match": "\\b([a-zA-Z_][a-zA-Z0-9_]*)\\s*(?=[(])",
-                    "captures": {
-                        "1": { "name": "entity.name.function" }
+                        "1": { "name": "storage.type.ymm" },
+                        "2": { "name": "storage.modifier.ymm" },
+                        "3": { "name": "variable.language.ymm" },
+                        "4": { "name": "punctuation.accessor.ymm" },
+                        "5": { "name": "variable.other.declaration.ymm" }
                     }
                 }
             ]
@@ -82,73 +128,65 @@
         "keywords": {
             "patterns": [
                 {
-                    "name": "keyword.control",
-                    "match": "\\b(if|elif|else|switch|case|then|default|do|for|while|skip|try|catch|finally|throw|return|break|continue|omit|with)\\b"
+                    "name": "keyword.control.ymm",
+                    "match": "\\b(if|elif|else|switch|case|then|default|do|for|while|skip|try|catch|finally|throw|return|break|continue|omit|assert)\\b"
                 },
-                {
-                    "name": "keyword.other",
-                    "match": "\\b(import|from|assert|is|in)\\b"
-                },
-                {
-                    "name": "keyword.operator.logical",
-                    "match": "\\b(and|or|not|nand|nor|xor|nxor)\\b"
-                },
-                {
-                    "name": "storage.modifier",
-                    "match": "\\b(let|const|define|function|lambda|class|inherits|cached|delete|public|private|protected)\\b"
-                },
-                {
-                    "name": "storage.modifier",
-                    "match": "\\b(public|private|protected)\\b"
-                }
+                { "name": "keyword.control.import.ymm", "match": "\\b(import|from|as)\\b" },
+                { "name": "keyword.operator.word.ymm", "match": "\\b(and|or|not|nand|nor|xor|nxor|is|in)\\b" },
+                { "name": "storage.type.ymm", "match": "\\b(let|define|class)\\b" },
+                { "name": "storage.modifier.ymm", "match": "\\b(const|cached|inherits|public|private|protected)\\b" },
+                { "name": "keyword.other.ymm", "match": "\\b(delete)\\b" },
+                { "name": "storage.type.function.ymm", "match": "\\b(function|lambda)\\b" }
+            ]
+        },
+        "constants": {
+            "patterns": [
+                { "name": "constant.language.ymm", "match": "\\b(true|false|None|NoType)\\b" },
+                { "name": "constant.numeric.hex.ymm", "match": "\\b0[xX][0-9a-fA-F_]+\\b" },
+                { "name": "constant.numeric.binary.ymm", "match": "\\b0[bB][01_]+\\b" },
+                { "name": "constant.numeric.octal.ymm", "match": "\\b0[oO][0-7_]+\\b" },
+                { "name": "constant.numeric.ymm", "match": "\\b\\d[\\d_]*(\\.\\d[\\d_]*)?([eE][+-]?\\d+)?\\b" }
             ]
         },
         "types": {
             "patterns": [
                 {
-                    "name": "support.type",
-                    "match": "\\b(int|float|string|bool|list|set|dict|tuple|vector|range)\\b"
-                }
+                    "name": "support.type.ymm",
+                    "match": "\\b(int|float|str|string|bool|bigint|list|set|dict|tuple|vector|range|pair|object)\\b(?!\\s*\\()"
+                },
+                { "name": "support.class.error.ymm", "match": "\\b[A-Z][A-Za-z0-9_]*Error\\b" }
             ]
         },
-        "constants": {
+        "builtins": {
             "patterns": [
+                { "name": "variable.language.ymm", "match": "\\b(self|super|obj)\\b" },
                 {
-                    "name": "constant.language",
-                    "match": "\\b(true|false|None)\\b"
+                    "name": "support.function.builtin.ymm",
+                    "match": "\\b(print|println|input|range|length|typeof|max|min|sum|swap|exit|isConst|isLocked|int|float|str|string|bool|bigint|list|set|dict|tuple|vector|pair)\\b(?=\\s*\\()"
                 },
-                {
-                    "name": "constant.numeric",
-                    "match": "\\b0[xX][0-9a-fA-F]+\\b"
-                },
-                {
-                    "name": "constant.numeric",
-                    "match": "\\b0[bB][01]+\\b"
-                },
-                {
-                    "name": "constant.numeric",
-                    "match": "\\b\\d+(\\.\\d+)?([fF])?\\b"
-                },
-                {
-                    "name": "constant.other",
-                    "match": "\\b[A-Z][A-Z0-9_]*\\b"
-                }
+                { "name": "support.function.magic.ymm", "match": "\\b__[A-Za-z0-9_]+__\\b" }
+            ]
+        },
+        "calls": {
+            "patterns": [
+                { "name": "entity.name.type.ymm", "match": "\\b[A-Z][A-Za-z0-9_]*[a-z][A-Za-z0-9_]*\\b" },
+                { "name": "constant.other.caps.ymm", "match": "\\b[A-Z][A-Z0-9_]+\\b" },
+                { "name": "entity.name.function.call.ymm", "match": "\\b[A-Za-z_][A-Za-z0-9_]*(?=\\s*\\()" }
+            ]
+        },
+        "operators": {
+            "patterns": [
+                { "name": "keyword.operator.arrow.ymm", "match": "->" },
+                { "name": "keyword.operator.comparison.ymm", "match": "===|!==|==|!=|<=|>=|<|>" },
+                { "name": "keyword.operator.assignment.ymm", "match": ":=|\\+=|-=|\\*=|/=|%=|=" },
+                { "name": "keyword.operator.arithmetic.ymm", "match": "\\+\\+|--|\\*\\*|//|[+\\-*/%]" },
+                { "name": "keyword.operator.logical.ymm", "match": "[&|^!]" },
+                { "name": "keyword.operator.reference.ymm", "match": "[@$](?=[A-Za-z_(\\[{])" }
             ]
         },
         "variables": {
             "patterns": [
-                {
-                    "match": "([@$]?[a-zA-Z_][a-zA-Z0-9_]*)(?=\\s*(?:,|[)]))",
-                    "captures": {
-                        "1": { "name": "variable.parameter" }
-                    }
-                },
-                {
-                    "match": "\\b([a-zA-Z_][a-zA-Z0-9_]*)\\b",
-                    "captures": {
-                        "1": { "name": "variable.other.local" }
-                    }
-                }
+                { "name": "variable.other.ymm", "match": "\\b[A-Za-z_][A-Za-z0-9_]*\\b" }
             ]
         }
     }

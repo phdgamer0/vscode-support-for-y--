@@ -1,0 +1,23 @@
+~ Loops, conditions and the switch statement.
+define function describe(n): {
+    switch n: {
+        case 0 then do: { return "zero" }
+        case 1 then do: { return "one" }
+        default do: { return "many" }
+    }
+}
+
+define function main(): {
+    for i in range(3) do: {
+        println(i, describe(i))
+    }
+    for let i = 0 if i < 6 then i += 2 do: {
+        if i === 2: { continue }
+        println("step", i)
+    }
+    let n = 3
+    while n > 0 do: {
+        n -= 1
+    }
+    println("even" if n % 2 === 0 else "odd")
+}

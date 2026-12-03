@@ -1,0 +1,41 @@
+~ Classes: access sections, inheritance, magic methods, errors.
+define class Shape: {
+    #public:
+        let obj.count = 0
+        let self.name = "shape"
+        define function __construct__(name): {
+            self.name = name
+            Shape.count += 1
+        }
+        define function area(): { return 0.0 }
+        define function describe(): { return f"{self.name}({self.area()})" }
+        define function __plus__(other): { return self.area() + other.area() }
+    #protected:
+    #private:
+}
+
+define class Rect: inherits Shape: {
+    #public:
+        define function __construct__(w, h): {
+            super().__construct__("rect")
+            self.w = w
+            self.h = h
+        }
+        define function area(): { return self.w * self.h }
+    #protected:
+    #private:
+}
+
+define function main(): {
+    let r = Rect(2.0, 3.0)
+    println(r.describe(), r + r, Shape.count)
+    try: {
+        throw ValueError("bad value")
+    }
+    catch ValueError as e do: {
+        println("caught:", e.message)
+    }
+    finally do: {
+        println("done")
+    }
+}

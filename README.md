@@ -11,25 +11,43 @@ Official Visual Studio Code extension for the **y--** programming language. This
 
 ## 🚀 Snippets Included
 
-Type the following prefixes and press **Tab** to instantly generate code structures:
+Type a prefix and press **Tab**:
 
-* `class` - Generates a complete `define class` template with mandatory access modifiers.
-* `try` - Generates a full `try / catch / else / finally` block.
-* `switch` - Generates a `switch` statement template with cases and a default fallback.
+| Prefix | Inserts |
+| --- | --- |
+| `main` | `define function main()` |
+| `strict` | a `#mode=strict` file with a typed `main` |
+| `fn`, `fnt` | a function; a function with parameter and result types |
+| `lambda` | `define lambda function(...)` |
+| `class`, `enum` | a class with the three access sections; an enum (`inherits Enum`) |
+| `if`, `for`, `fori`, `while` | conditions and loops |
+| `try`, `switch` | `try / catch / finally`; `switch` with `case` and `default` |
+| `import`, `pl` | `import Name from Library`; `println(...)` |
+
+## 📂 Examples
+
+The `examples/` folder holds small programs that run on the current `ymm`:
+
+* `hello.ymm`: the smallest program.
+* `control_flow.ymm`: loops, conditions, `switch`.
+* `collections.ymm`: lists, dicts, sets, tuples, comprehensions, lambdas.
+* `classes.ymm`: access sections, inheritance, static fields, operators, errors.
+* `enums_and_imports.ymm`: enums and library imports.
+* `strict.ymm`: a `#mode=strict` program with types.
 
 ## 🛠️ Usage
 
-Simply create or open any file with the `.ymm` extension. The language server will automatically activate and apply the syntax rules and icon. 
-
-To run your code, ensure you have the official `y--` C++ compiler/VM installed and linked on your system. Always select **Option 1 (VM)** when executing your scripts!
+Open any `.ymm` file. To run it, install `ymm` and call `ymm file.ymm`.
 
 ## 📝 Release Notes
 
+### 1.1.0
+* Grammar rewritten for the current language: `#mode=strict`, type annotations (`x: int`, `-> int`, `function[(int) -> int]`), f-strings with `{...}`, `:=`, `===`, `None`, `bigint`, `str`, octal and `_` in numbers, `as`, magic methods, error classes.
+* 15 snippets (was 3), all checked against the compiler.
+* Example programs added.
+
 ### 1.0.0
 * Initial release.
-* Added core syntax highlighting for all standard tokens.
-* Added native bracket matching and smart auto-indentation.
-* Added foundational code snippets.
 
 ---
 *Build with y--*

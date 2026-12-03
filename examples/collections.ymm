@@ -1,0 +1,14 @@
+~ Lists, dicts, sets, tuples and comprehensions.
+define function main(): {
+    let xs = [3, 1, 2]
+    xs.append(4)
+    let squares = [x * x for x in xs]
+    let ages = {"ada": 36, "alan": 41}
+    ages["grace"] = 45
+    let seen = {1, 2, 3}
+    let point = (1.5, 2.5)
+    println(xs.sorted(), squares)
+    println(ages.keys().sorted(), length(seen), point)
+    let doubled = xs.map(define lambda function(n): { return n * 2 })
+    println(doubled)
+}
