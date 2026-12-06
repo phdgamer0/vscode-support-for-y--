@@ -35,11 +35,76 @@ The `examples/` folder holds small programs that run on the current `ymm`:
 * `enums_and_imports.ymm`: enums and library imports.
 * `strict.ymm`: a `#mode=strict` program with types.
 
-## 🛠️ Usage
+## Editors and install
+
+One repository, three editors. `VERSION` (one line) is shared by all of them.
+
+| Editor | Folder | Gets |
+| --- | --- | --- |
+| VS Code | repo root | grammar, snippets, language configuration, `ymm-lsp` client |
+| Neovim 0.10+ | `nvim/` | filetype, syntax, indent, `ymm-lsp` setup |
+| Emacs 27+ | `emacs/` | `ymm-mode` (font-lock, indent), eglot and lsp-mode registration |
+
+### With Yenv
+
+```
+yenv install editors
+```
+
+### By hand
+
+**VS Code.** Build the package (needs node and npm) and install it:
+
+```
+npm install && npx tsc -p . && npx @vscode/vsce package
+code --install-extension y-minus-minus-1.2.0.vsix
+```
+
+If packaging is not possible, run `npm install --omit=dev && npx tsc -p .` and copy the whole folder to `~/.vscode/extensions/y-minus-minus-1.2.0/`.
+
+**Neovim.** Copy `nvim/` to `~/.local/share/nvim/site/pack/ymm/start/ymm/`. Optional, in `init.lua`:
+
+```lua
+require("ymm").setup({ path = "", libraryPaths = { "~/ylibs" }, diagnostics = { onType = true } })
+```
+
+On 0.11+ the folder also holds `lsp/ymm.lua`, so `vim.lsp.enable("ymm")` works without `setup`. `setup` starts the server only if `ymm-lsp` exists.
+
+**Emacs.** Copy `emacs/` to `~/.emacs.d/ymm/` and add to the init file:
+
+```elisp
+(add-to-list 'load-path "~/.emacs.d/ymm")
+(require 'ymm-mode)
+```
+
+Start the server with `M-x eglot` or `M-x lsp`. (This mode has not been run on a real Emacs yet.)
+
+### Language server and settings
+
+All three editors start `ymm-lsp` (stdio, no arguments), found on `PATH` and then at `~/.yenv/bin/ymm-lsp`. Without it, highlighting still works.
+
+| Setting (VS Code) | Neovim `setup` key | Emacs variable | Meaning |
+| --- | --- | --- | --- |
+| `ymm.lsp.path` | `cmd` | `ymm-lsp-path` | the server binary |
+| `ymm.path` | `path` | `ymm-compiler-path` | the `ymm` compiler |
+| `ymm.libraryPaths` | `libraryPaths` | `ymm-library-paths` | library folders |
+| `ymm.diagnostics.onType` | `diagnostics.onType` | `ymm-diagnostics-on-type` | check while typing |
+
+## Highlighting covers
+
+Comments (`~` and `` `block` ``), strings and f-strings with `{expr}` and `:format` parts and `{{ }}` escapes, escapes (`\n`, `\x41`, `\033`), numbers (hex, binary, octal, `_`, exponent, `f` suffix, leading dot), keywords, `and or not nand nor xor nxor is in`, `true false None NoType`, `self super obj`, built-ins and library names, type names, `===` `!==` `:=` `->` `..` `...`, the bitwise `&& || ^^ !! << >>` and their assignments, references `@x` `$x`, `#mode=` pragmas, `#public:` sections, `<<replace>>` macros, and the names after `define function`, `define class`, `inherits` and `let`.
+
+Limit: Emacs cannot highlight a string quote nested inside an f-string `{...}`; Vim and VS Code can.
+
+## Usage
 
 Open any `.ymm` file. To run it, install `ymm` and call `ymm file.ymm`.
 
 ## 📝 Release Notes
+
+### 1.2.0
+* Language server client for VS Code; new Neovim plugin (`nvim/`) and Emacs mode (`emacs/`).
+* Grammar: bitwise operators and assignments, ranges, `<<replace>>`, `{{ }}` and format specs in f-strings, number forms, library names.
 
 ### 1.1.0
 * Grammar rewritten for the current language: `#mode=strict`, type annotations (`x: int`, `-> int`, `function[(int) -> int]`), f-strings with `{...}`, `:=`, `===`, `None`, `bigint`, `str`, octal and `_` in numbers, `as`, magic methods, error classes.
