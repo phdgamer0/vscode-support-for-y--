@@ -1,0 +1,8 @@
+.vscode/**
+src/**
+tsconfig.json
+nvim/**
+emacs/**
+out/**/*.map
+.vsixmanifest
+.gitignore
