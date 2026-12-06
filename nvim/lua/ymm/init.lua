@@ -7,6 +7,7 @@ local defaults = {
   diagnostics = { onType = true },
   autostart = true,
   inlayHints = true, -- types after `let name` and parameter names before arguments, in light gray
+  folds = true, -- fold blocks with the server's folding ranges (za, zc, zo, ...)
 }
 
 M.options = vim.deepcopy(defaults)
@@ -73,15 +74,32 @@ local warned = false
 function M.setup(opts)
   M.options = vim.tbl_deep_extend("force", defaults, opts or {})
   if not M.options.autostart then return end
-  if M.options.inlayHints and vim.lsp.inlay_hint then
-    vim.api.nvim_create_autocmd("LspAttach", {
-      group = vim.api.nvim_create_augroup("ymm_inlay_hints", { clear = true }),
-      callback = function(ev)
-        local client = vim.lsp.get_client_by_id(ev.data.client_id)
-        if client and client.name == "ymm" then vim.lsp.inlay_hint.enable(true, { bufnr = ev.buf }) end
-      end,
-    })
+  local group = vim.api.nvim_create_augroup("ymm_lsp_features", { clear = true })
+  local function use_folds(buf)
+    for _, win in ipairs(vim.fn.win_findbuf(buf)) do
+      vim.wo[win][0].foldmethod = "expr"
+      vim.wo[win][0].foldexpr = "v:lua.vim.lsp.foldexpr()"
+    end
   end
+  vim.api.nvim_create_autocmd("LspAttach", {
+    group = group,
+    callback = function(ev)
+      local client = vim.lsp.get_client_by_id(ev.data.client_id)
+      if not client or client.name ~= "ymm" then return end
+      if M.options.inlayHints and vim.lsp.inlay_hint then vim.lsp.inlay_hint.enable(true, { bufnr = ev.buf }) end
+      if M.options.folds and vim.lsp.foldexpr then
+        use_folds(ev.buf)
+        vim.b[ev.buf].ymm_folds = true
+      end
+    end,
+  })
+  -- a y-- buffer shown in another window later gets the same folding
+  vim.api.nvim_create_autocmd("BufWinEnter", {
+    group = group,
+    callback = function(ev)
+      if vim.b[ev.buf].ymm_folds then use_folds(ev.buf) end
+    end,
+  })
   local cfg = M.config()
   if not cfg then
     if not warned then

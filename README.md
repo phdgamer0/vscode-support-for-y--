@@ -65,7 +65,7 @@ If packaging is not possible, run `npm install --omit=dev && npx tsc -p .` and c
 **Neovim.** Copy `nvim/` to `~/.local/share/nvim/site/pack/ymm/start/ymm/`. Optional, in `init.lua`:
 
 ```lua
-require("ymm").setup({ path = "", libraryPaths = { "~/ylibs" }, diagnostics = { onType = true }, inlayHints = true })
+require("ymm").setup({ path = "", libraryPaths = { "~/ylibs" }, diagnostics = { onType = true }, inlayHints = true, folds = true })
 ```
 
 The plugin also builds a small tree-sitter parser (`nvim/tree-sitter-ymm`, compiled with `cc` into `parser/ymm.so`
@@ -73,6 +73,8 @@ on first start and after updates) so y-- code in hover and completion documentat
 `syntax/ymm.vim` plus the server's semantic tokens. `shiftwidth`/`expandtab` follow the `"format"` object of the
 project's `ymm.json` (`indent_size`, `use_tabs`), the same settings `ymm-lsp` formats with (`vim.lsp.buf.format()`,
 `gq`, or format on save in LazyVim).
+
+`folds` (default on) folds blocks with the server's folding ranges (`za`, `zc`, `zR`, ...).
 
 `inlayHints` (default on) shows inferred types and parameter names in gray; `:lua vim.lsp.inlay_hint.enable(false)` hides them.
 
