@@ -1,4 +1,4 @@
-﻿{
+{
    "comments": {
       "lineComment": "~",
       "blockComment": [ "`", "`" ]
@@ -6,71 +6,40 @@
    "brackets": [
       [ "{", "}" ],
       [ "[", "]" ],
-      [ "(", ")" ],
-      [ "<", ">" ]
+      [ "(", ")" ]
    ],
    "autoClosingPairs": [
-      {
-         "open": "{",
-         "close": "}"
-      },
-      {
-         "open": "[",
-         "close": "]"
-      },
-      {
-         "open": "(",
-         "close": ")"
-      },
-      {
-         "open": "<",
-         "close": ">"
-      },
-      {
-         "open": "\"",
-         "close": "\""
-      },
-      {
-         "open": "'",
-         "close": "'"
-      },
-      {
-         "open": "`",
-         "close": "`"
-      }
+      { "open": "{", "close": "}", "notIn": [ "string", "comment" ] },
+      { "open": "[", "close": "]", "notIn": [ "string", "comment" ] },
+      { "open": "(", "close": ")", "notIn": [ "string", "comment" ] },
+      { "open": "\"", "close": "\"", "notIn": [ "string", "comment" ] },
+      { "open": "'", "close": "'", "notIn": [ "string", "comment" ] },
+      { "open": "`", "close": "`", "notIn": [ "string", "comment" ] }
    ],
+   "autoCloseBefore": ";:.,=}])> \n\t",
    "surroundingPairs": [
-      {
-         "open": "{",
-         "close": "}"
-      },
-      {
-         "open": "[",
-         "close": "]"
-      },
-      {
-         "open": "(",
-         "close": ")"
-      },
-      {
-         "open": "<",
-         "close": ">"
-      },
-      {
-         "open": "\"",
-         "close": "\""
-      },
-      {
-         "open": "'",
-         "close": "'"
-      },
-      {
-         "open": "`",
-         "close": "`"
-      }
+      [ "{", "}" ],
+      [ "[", "]" ],
+      [ "(", ")" ],
+      [ "<", ">" ],
+      [ "\"", "\"" ],
+      [ "'", "'" ],
+      [ "`", "`" ]
    ],
    "indentationRules": {
-      "increaseIndentPattern": "^.*(\\{|\\[|\\(|<)\\s*$",
-      "decreaseIndentPattern": "^\\s*(\\}|\\]|\\)|>)\\s*$"
-   }
+      "increaseIndentPattern": "^[^~]*(\\{|\\[|\\()\\s*(~.*)?$|^\\s*#(public|private|protected)\\s*:\\s*(~.*)?$",
+      "decreaseIndentPattern": "^\\s*(\\}|\\]|\\))|^\\s*#(public|private|protected)\\s*:"
+   },
+   "onEnterRules": [
+      {
+         "beforeText": "\\{\\s*(~.*)?$",
+         "afterText": "^\\s*\\}",
+         "action": { "indent": "indentOutdent" }
+      },
+      {
+         "beforeText": "\\{\\s*(~.*)?$",
+         "action": { "indent": "indent" }
+      }
+   ],
+   "wordPattern": "[A-Za-z_][A-Za-z0-9_]*|\\d[\\d_.]*"
 }
