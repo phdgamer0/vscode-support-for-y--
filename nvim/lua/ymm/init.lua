@@ -6,6 +6,7 @@ local defaults = {
   libraryPaths = {},
   diagnostics = { onType = true },
   autostart = true,
+  inlayHints = true, -- types after `let name` and parameter names before arguments, in light gray
 }
 
 M.options = vim.deepcopy(defaults)
@@ -46,6 +47,15 @@ local warned = false
 function M.setup(opts)
   M.options = vim.tbl_deep_extend("force", defaults, opts or {})
   if not M.options.autostart then return end
+  if M.options.inlayHints and vim.lsp.inlay_hint then
+    vim.api.nvim_create_autocmd("LspAttach", {
+      group = vim.api.nvim_create_augroup("ymm_inlay_hints", { clear = true }),
+      callback = function(ev)
+        local client = vim.lsp.get_client_by_id(ev.data.client_id)
+        if client and client.name == "ymm" then vim.lsp.inlay_hint.enable(true, { bufnr = ev.buf }) end
+      end,
+    })
+  end
   local cfg = M.config()
   if not cfg then
     if not warned then

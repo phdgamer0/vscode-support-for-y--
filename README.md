@@ -65,8 +65,10 @@ If packaging is not possible, run `npm install --omit=dev && npx tsc -p .` and c
 **Neovim.** Copy `nvim/` to `~/.local/share/nvim/site/pack/ymm/start/ymm/`. Optional, in `init.lua`:
 
 ```lua
-require("ymm").setup({ path = "", libraryPaths = { "~/ylibs" }, diagnostics = { onType = true } })
+require("ymm").setup({ path = "", libraryPaths = { "~/ylibs" }, diagnostics = { onType = true }, inlayHints = true })
 ```
+
+`inlayHints` (default on) shows inferred types and parameter names in gray; `:lua vim.lsp.inlay_hint.enable(false)` hides them.
 
 On 0.11+ the folder also holds `lsp/ymm.lua`, so `vim.lsp.enable("ymm")` works without `setup`. `setup` starts the server only if `ymm-lsp` exists.
 
