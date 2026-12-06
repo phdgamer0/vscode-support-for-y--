@@ -42,6 +42,32 @@ function M.config()
   }
 end
 
+--- The "format" object of the nearest ymm.json above the buffer's file, or nil.
+function M.project_format(buf)
+  local name = vim.api.nvim_buf_get_name(buf or 0)
+  if name == "" then return nil end
+  local file = vim.fs.find("ymm.json", { upward = true, path = vim.fs.dirname(name) })[1]
+  if not file then return nil end
+  local ok, j = pcall(vim.json.decode, table.concat(vim.fn.readfile(file), "\n"))
+  if not ok or type(j) ~= "table" or type(j.format) ~= "table" then return nil end
+  return j.format
+end
+
+--- Sets shiftwidth, expandtab and fixendofline of a y-- buffer from its project's ymm.json.
+function M.apply_project_format(buf)
+  local f = M.project_format(buf)
+  if not f then return end
+  local bo = vim.bo[buf]
+  if f.use_tabs ~= nil then bo.expandtab = not f.use_tabs end
+  local n = tonumber(f.indent_size)
+  if n and n > 0 then
+    bo.shiftwidth = n
+    bo.softtabstop = n
+    if bo.expandtab then bo.tabstop = n end
+  end
+  if f.insert_final_newline ~= nil then bo.fixendofline = f.insert_final_newline and true or false end
+end
+
 local warned = false
 
 function M.setup(opts)
