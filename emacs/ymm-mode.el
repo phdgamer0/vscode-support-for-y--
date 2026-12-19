@@ -1,6 +1,6 @@
 ;;; ymm-mode.el --- Major mode for y-- (.ymm) files  -*- lexical-binding: t; -*-
 
-;; Version: 1.2.0
+;; Version: 1.3.0
 ;; Package-Requires: ((emacs "27.1"))
 ;; Keywords: languages
 ;; URL: https://github.com/phdgamer0/vscode-support-for-y--
@@ -75,12 +75,14 @@ Empty means: search `exec-path', then ~/.yenv/bin/ymm-lsp."
 
 (defconst ymm--types
   '("int" "float" "str" "string" "bool" "bigint" "list" "set" "dict" "dictionary"
-    "tuple" "vector" "range" "pair" "object" "file"))
+    "tuple" "vector" "range" "pair" "object" "file" "any" "bytes" "class" "byte"
+    "int8" "int16" "int32" "int64" "uint8" "uint16" "uint32" "uint64" "float32" "float64"))
 
 (defconst ymm--builtins
   '("print" "println" "input" "range" "length" "typeof" "max" "min" "sum" "swap"
     "exit" "zip" "cppCompile" "isConst" "isLocked" "int" "float" "string" "bool"
-    "bigint" "list" "set" "dict" "tuple" "vector" "pair"))
+    "bigint" "list" "set" "dict" "tuple" "vector" "pair" "bytes" "byte"
+    "int8" "int16" "int32" "int64" "uint8" "uint16" "uint32" "uint64" "float32" "float64"))
 
 (defconst ymm--stdlib
   '("Math" "Os" "Time" "Random" "Regex" "Serial" "System" "Events" "FileStream" "Enum"))
@@ -116,6 +118,11 @@ Group 0 is the whole {...}, group 2 an optional :format-spec."
     ("#[ \t]*\\(public\\|private\\|protected\\)[ \t]*:" 0 font-lock-builtin-face)
     ;; <<replace>> "a" with "b"
     ("\\(<<replace>>\\)[ \t]*\"[^\"\n]*\"[ \t]*\\(with\\)" (1 font-lock-preprocessor-face) (2 font-lock-preprocessor-face))
+    ;; <<import>> <<if>> ... and closure captures <<@a, @const b, $c, d>> (no space after <<)
+    ("<<\\(?:import\\|if\\|elif\\|else\\|endif\\|ifdef\\|ifndef\\|endifdef\\|engrave\\)>>" 0 font-lock-preprocessor-face)
+    ("\\w\\(<<[@$*[:alnum:]_][ \t@$*[:alnum:]_,]*>>\\)" 1 font-lock-preprocessor-face)
+    ;; reflection members
+    ("\\_<__\\(?:var_names\\|ordered_var_names\\|ordered_var_pairs\\|var_reverse_pairs\\|var_values\\|var_pairs\\|var_count\\|variable_names\\|variable_pairs\\|function_names\\|function_count\\|all_names\\|all_count\\|class_name\\|parents\\|mro\\|super\\|fields\\)__\\_>" 0 font-lock-variable-name-face)
     ;; f-string interpolation (on top of the string face)
     (ymm--match-interpolation (0 font-lock-variable-name-face t) (2 font-lock-constant-face t t))
     ;; definitions
@@ -140,14 +147,15 @@ Group 0 is the whole {...}, group 2 an optional :format-spec."
     ("\\_<[A-Z][A-Za-z0-9_]*[a-z][A-Za-z0-9_]*\\_>" . font-lock-type-face)
     (,(concat "\\(" ymm--ident "\\)[ \t]*(") 1 font-lock-function-name-face)
     ;; numbers: hex, binary, octal, decimal with _, exponent, f suffix, leading dot
-    ("\\_<0[xX][0-9a-fA-F_]+\\_>" . font-lock-constant-face)
-    ("\\_<0[bB][01_]+\\_>" . font-lock-constant-face)
-    ("\\_<0[oO][0-7_]+\\_>" . font-lock-constant-face)
-    ("\\_<[0-9][0-9_]*\\(?:\\.[0-9_]*\\)?\\(?:[eE][-+]?[0-9]+\\)?[fF]?\\_>" . font-lock-constant-face)
+    ("\\_<0[xX][0-9a-fA-F_]+\\(?:[iu]\\(?:8\\|16\\|32\\|64\\)\\|f\\(?:32\\|64\\)\\)?\\_>" . font-lock-constant-face)
+    ("\\_<0[bB][01_]+\\(?:[iu]\\(?:8\\|16\\|32\\|64\\)\\|f\\(?:32\\|64\\)\\)?\\_>" . font-lock-constant-face)
+    ("\\_<0[oO][0-7_]+\\(?:[iu]\\(?:8\\|16\\|32\\|64\\)\\|f\\(?:32\\|64\\)\\)?\\_>" . font-lock-constant-face)
+    ("\\_<[0-9][0-9_]*\\(?:\\.[0-9_]*\\)?\\(?:[eE][-+]?[0-9]+\\)?\\(?:\\(?:[iu]\\(?:8\\|16\\|32\\|64\\)\\|f\\(?:32\\|64\\)\\)\\|[fF]\\)?\\_>" . font-lock-constant-face)
     ("\\(?:^\\|[^.[:alnum:]_)]\\)\\(\\.[0-9][0-9_]*\\(?:[eE][-+]?[0-9]+\\)?[fF]?\\)\\_>" 1 font-lock-constant-face)
     ;; references @x and $x
     ("[@$]\\(?:[A-Za-z_([{]\\)" 0 font-lock-negation-char-face)
     ;; operators
+    ("[@$]\\(const\\)\\_>" 1 font-lock-keyword-face)
     ("->\\|\\.\\.\\.?\\|&&=\\|||=\\|\\^\\^=\\|!!=\\|<<=\\|>>=\\|&&\\|||\\|\\^\\^\\|!!\\|<<\\|>>\\|:=\\|\\*\\*=\\|//=\\|===\\|!=="
      . font-lock-keyword-face))
   "Font-lock keywords for `ymm-mode'.")

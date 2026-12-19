@@ -24,10 +24,10 @@ syn match ymmConstCaps /\<\u[A-Z0-9_]\+\>/
 syn match ymmError /\<\u\w*Error\>/
 
 " ---- numbers ----
-syn match ymmNumber /\(\w\)\@<!\(\d[0-9_]*\(\.\.\@!\d*[0-9_]*\)\=\|\(\.\|\w\)\@<!\.\d[0-9_]*\)\([eE][+-]\=\d\+\)\=[fF]\=\w\@!/
-syn match ymmNumber /\<0[xX][0-9a-fA-F_]\+\>/
-syn match ymmNumber /\<0[bB][01_]\+\>/
-syn match ymmNumber /\<0[oO][0-7_]\+\>/
+syn match ymmNumber /\(\w\)\@<!\(\d[0-9_]*\(\.\.\@!\d*[0-9_]*\)\=\|\(\.\|\w\)\@<!\.\d[0-9_]*\)\([eE][+-]\=\d\+\)\=\(\([iu]\(8\|16\|32\|64\)\|f\(32\|64\)\)\|[fF]\)\=\w\@!/
+syn match ymmNumber /\<0[xX][0-9a-fA-F_]\+\([iu]\(8\|16\|32\|64\)\|f\(32\|64\)\)\=\>/
+syn match ymmNumber /\<0[bB][01_]\+\([iu]\(8\|16\|32\|64\)\|f\(32\|64\)\)\=\>/
+syn match ymmNumber /\<0[oO][0-7_]\+\([iu]\(8\|16\|32\|64\)\|f\(32\|64\)\)\=\>/
 
 " ---- keywords ----
 syn keyword ymmKeyword if elif else switch case then default do for while skip try catch finally throw return break continue omit assert
@@ -39,8 +39,8 @@ syn keyword ymmConstant true false None NoType
 syn keyword ymmSelf self super obj
 
 " ---- types and built-ins ----
-syn match ymmType /\<\(int\|float\|str\|string\|bool\|bigint\|list\|set\|dict\|dictionary\|tuple\|vector\|range\|pair\|object\|file\|function\|lambda\)\>\(\s*(\)\@!/
-syn match ymmBuiltin /\<\(print\|println\|input\|range\|length\|typeof\|max\|min\|sum\|swap\|exit\|zip\|cppCompile\|isConst\|isLocked\|int\|float\|string\|bool\|bigint\|list\|set\|dict\|tuple\|vector\|pair\)\>\ze\s*(/
+syn match ymmType /\<\(int\|float\|str\|string\|bool\|bigint\|any\|bytes\|class\|int8\|int16\|int32\|int64\|uint8\|uint16\|uint32\|uint64\|byte\|float32\|float64\|list\|set\|dict\|dictionary\|tuple\|vector\|range\|pair\|object\|file\|function\|lambda\)\>\(\s*(\)\@!/
+syn match ymmBuiltin /\<\(bytes\|int8\|int16\|int32\|int64\|uint8\|uint16\|uint32\|uint64\|byte\|float32\|float64\|print\|println\|input\|range\|length\|typeof\|max\|min\|sum\|swap\|exit\|zip\|cppCompile\|isConst\|isLocked\|int\|float\|string\|bool\|bigint\|list\|set\|dict\|tuple\|vector\|pair\)\>\ze\s*(/
 syn keyword ymmStdlib Math Os Time Random Regex Serial System Events FileStream Enum
 
 " ---- definition names ----
@@ -50,18 +50,24 @@ syn match ymmFuncDef /\(\<define\s\+\%(\%(cached\|lambda\|const\)\s\+\)*function
 syn match ymmVarDecl /\(\<let\s\+\%(const\s\+\)\=\%(\%(self\|obj\)\.\)\=\)\@<=\h\w*/
 
 syn match ymmMagic /\<__\w\+__\>/
+syn match ymmReflect /\<__\(var_names\|ordered_var_names\|ordered_var_pairs\|var_reverse_pairs\|var_values\|var_pairs\|var_count\|variable_names\|variable_pairs\|function_names\|function_count\|all_names\|all_count\|class_name\|parents\|mro\|super\|fields\)__\>/
 
 " ---- operators ----
 syn match ymmOperator /->\|\.\.\.\=\|&&=\|||=\|\^\^=\|!!=\|<<=\|>>=\|:=\|+=\|-=\|\*\*=\|\/\/=\|\*=\|\/=\|%=\|&=\||=\|\^=\|===\|!==\|==\|!=\|<=\|>=\|&&\|||\|\^\^\|!!\|<<\|>>\|++\|--\|\*\*\|\/\/\|[-+*/%<>=&|^!]/
 syn match ymmRef /[@$]\ze[A-Za-z_(\[{]/
+syn match ymmConstMode /[@$]\zsconst\>/
 
 " ---- macros: after the operators, which would otherwise take the leading << ----
+syn match ymmMacroKw /<<\(import\|if\|elif\|else\|endif\|ifdef\|ifndef\|endifdef\|engrave\)>>/
+syn match ymmCapture /\w\@<=<<[ \t@$*[:alnum:]_,]*>>/ contains=ymmRef,ymmConstMode
 syn match ymmMacro /<<replace>>\s*"[^"]*"\s*with\s*"[^"]*"/ contains=ymmMacroKw,ymmStringPlain
 syn match ymmMacroKw /<<replace>>\|\<with\>/ contained
 syn region ymmStringPlain start=/"/ end=/"/ contained
 
 " ---- strings (after identifiers: the f prefix is not an identifier) ----
 syn match  ymmEscape /\\\(x\x\x\|\o\{1,3}\|.\)/ contained
+syn region ymmBytes start=/\<b"/ end=/"/ contains=ymmEscape
+syn region ymmBytes start=/\<b'/ end=/'/ contains=ymmEscape
 syn region ymmString start=/"/ end=/"/ contains=ymmEscape
 syn region ymmString start=/'/ end=/'/ contains=ymmEscape
 syn region ymmFString start=/\<[fF]"/ end=/"/ contains=ymmEscape,ymmInterp,ymmBraceEsc
@@ -78,6 +84,10 @@ hi def link ymmPragmaMode   Constant
 hi def link ymmSection      StorageClass
 hi def link ymmMacro        PreProc
 hi def link ymmMacroKw      PreProc
+hi def link ymmCapture      PreProc
+hi def link ymmReflect      Special
+hi def link ymmConstMode    StorageClass
+hi def link ymmBytes        String
 hi def link ymmStringPlain  String
 hi def link ymmCall         Function
 hi def link ymmTypeName     Type

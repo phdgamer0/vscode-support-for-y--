@@ -31,6 +31,18 @@
         },
         {
           "type": "SYMBOL",
+          "name": "macro"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "capture_list"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "pragma"
+        },
+        {
+          "type": "SYMBOL",
           "name": "identifier"
         },
         {
@@ -310,6 +322,10 @@
             ]
           },
           {
+            "type": "PATTERN",
+            "value": "#!.*"
+          },
+          {
             "type": "SEQ",
             "members": [
               {
@@ -342,7 +358,7 @@
                 "members": [
                   {
                     "type": "PATTERN",
-                    "value": "[fF]"
+                    "value": "[fFb]"
                   },
                   {
                     "type": "BLANK"
@@ -360,7 +376,7 @@
                   "members": [
                     {
                       "type": "PATTERN",
-                      "value": "[^\"\\\\\\n]"
+                      "value": "[^\"\\\\]"
                     },
                     {
                       "type": "PATTERN",
@@ -383,7 +399,7 @@
                 "members": [
                   {
                     "type": "PATTERN",
-                    "value": "[fF]"
+                    "value": "[fFb]"
                   },
                   {
                     "type": "BLANK"
@@ -401,7 +417,7 @@
                   "members": [
                     {
                       "type": "PATTERN",
-                      "value": "[^'\\\\\\n]"
+                      "value": "[^'\\\\]"
                     },
                     {
                       "type": "PATTERN",
@@ -426,21 +442,60 @@
         "members": [
           {
             "type": "PATTERN",
-            "value": "0[xX][0-9a-fA-F_]+"
+            "value": "0[xX][0-9a-fA-F_]+([iu](8|16|32|64))?"
           },
           {
             "type": "PATTERN",
-            "value": "0[bB][01_]+"
+            "value": "0[bB][01_]+([iu](8|16|32|64))?"
           },
           {
             "type": "PATTERN",
-            "value": "0[oO][0-7_]+"
+            "value": "0[oO][0-7_]+([iu](8|16|32|64))?"
           },
           {
             "type": "PATTERN",
-            "value": "\\d[\\d_]*(\\.\\d[\\d_]*)?([eE][+-]?\\d+)?[fF]?"
+            "value": "\\d[\\d_]*(\\.\\d[\\d_]*)?([eE][+-]?\\d+)?([iu](8|16|32|64)|f(32|64)|[fF])?"
           }
         ]
+      }
+    },
+    "macro": {
+      "type": "TOKEN",
+      "content": {
+        "type": "CHOICE",
+        "members": [
+          {
+            "type": "PATTERN",
+            "value": "<<(import|if|elif|else|endif|ifdef|ifndef|endifdef|engrave)>>"
+          },
+          {
+            "type": "PATTERN",
+            "value": "<<replace>>[ \\t]*\"[^\"\\n]*\"[ \\t]*with[ \\t]*\"[^\"\\n]*\""
+          }
+        ]
+      }
+    },
+    "capture_list": {
+      "type": "TOKEN",
+      "content": {
+        "type": "CHOICE",
+        "members": [
+          {
+            "type": "STRING",
+            "value": "<<>>"
+          },
+          {
+            "type": "PATTERN",
+            "value": "<<[@$*\\w][ \\t@$*\\w,]*>>"
+          }
+        ]
+      }
+    },
+    "pragma": {
+      "type": "TOKEN",
+      "content": {
+        "type": "PATTERN",
+        "value": "#mode[ \\t]*=[ \\t]*(strict|dynamic)"
       }
     },
     "section": {
@@ -527,11 +582,47 @@
           },
           {
             "type": "STRING",
+            "value": "<<="
+          },
+          {
+            "type": "STRING",
+            "value": ">>="
+          },
+          {
+            "type": "STRING",
             "value": "&&="
           },
           {
             "type": "STRING",
             "value": "||="
+          },
+          {
+            "type": "STRING",
+            "value": "^^="
+          },
+          {
+            "type": "STRING",
+            "value": "!!="
+          },
+          {
+            "type": "STRING",
+            "value": "**="
+          },
+          {
+            "type": "STRING",
+            "value": "//="
+          },
+          {
+            "type": "STRING",
+            "value": "&="
+          },
+          {
+            "type": "STRING",
+            "value": "|="
+          },
+          {
+            "type": "STRING",
+            "value": "^="
           },
           {
             "type": "STRING",

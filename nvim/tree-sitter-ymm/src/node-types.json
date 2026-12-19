@@ -9,11 +9,19 @@
       "required": false,
       "types": [
         {
+          "type": "capture_list",
+          "named": true
+        },
+        {
           "type": "comment",
           "named": true
         },
         {
           "type": "identifier",
+          "named": true
+        },
+        {
+          "type": "macro",
           "named": true
         },
         {
@@ -26,6 +34,10 @@
         },
         {
           "type": "other",
+          "named": true
+        },
+        {
+          "type": "pragma",
           "named": true
         },
         {
@@ -102,6 +114,10 @@
   {
     "type": "cached",
     "named": false
+  },
+  {
+    "type": "capture_list",
+    "named": true
   },
   {
     "type": "case",
@@ -204,6 +220,10 @@
     "named": false
   },
   {
+    "type": "macro",
+    "named": true
+  },
+  {
     "type": "nand",
     "named": false
   },
@@ -237,6 +257,10 @@
   },
   {
     "type": "other",
+    "named": true
+  },
+  {
+    "type": "pragma",
     "named": true
   },
   {
