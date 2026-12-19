@@ -1,0 +1,41 @@
+#mode=strict
+~ Narrowing, binding modes, macros, closures and fixed-width types.
+<<ifdef>> DEBUG
+<<replace>> "LEVEL" with "2"
+<<else>>
+<<replace>> "LEVEL" with "1"
+<<endifdef>>
+
+define class Dog: {
+    #public:
+        let self.name: str = "rex"
+        define function __construct__() -> object: { }
+    #protected:
+    #private:
+}
+
+define function describe(v: int | str | Dog | None) -> str: {
+    if v is int as n: { return f"int {n:>4}" }
+    elif v is Dog as @const d: { return d.name }
+    elif v is str as s: { return s }
+    return "none"
+}
+
+define function make_counter() -> function[() -> int]: {
+    let n: int = 0
+    return define lambda function<<@n>>() -> int: {
+        n += 1
+        return n
+    }
+}
+
+define function main() -> None: {
+    let a: uint8 = 255u8
+    let f: float32 = 1.5f32
+    let raw: bytes = b"ab\x00"
+    let flags: int = 0b1010 && 0x0F
+    for i in 0..LEVEL do: { println(describe(i)) }
+    let d := Dog()
+    println(d.__ordered_var_names__, a, f, raw, flags)
+    if a === 255u8 and flags !== 0: { println("ok") }
+}

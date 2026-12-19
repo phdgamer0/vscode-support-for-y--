@@ -34,6 +34,7 @@ The `examples/` folder holds small programs that run on the current `ymm`:
 * `classes.ymm`: access sections, inheritance, static fields, operators, errors.
 * `enums_and_imports.ymm`: enums and library imports.
 * `strict.ymm`: a `#mode=strict` program with types.
+* `narrowing_and_macros.ymm`: unions and `is T as @const v` narrowing, `<<ifdef>>`/`<<replace>>` macros, closure captures, fixed-width numbers, bytes literals, reflection members.
 
 ## Editors and install
 
@@ -57,10 +58,10 @@ yenv install editors
 
 ```
 npm install && npx tsc -p . && npx @vscode/vsce package
-code --install-extension y-minus-minus-1.2.0.vsix
+code --install-extension y-minus-minus-1.3.0.vsix
 ```
 
-If packaging is not possible, run `npm install --omit=dev && npx tsc -p .` and copy the whole folder to `~/.vscode/extensions/y-minus-minus-1.2.0/`.
+If packaging is not possible, run `npm install --omit=dev && npx tsc -p .` and copy the whole folder to `~/.vscode/extensions/y-minus-minus-1.3.0/`.
 
 **Neovim.** Copy `nvim/` to `~/.local/share/nvim/site/pack/ymm/start/ymm/`. Optional, in `init.lua`:
 
@@ -102,7 +103,7 @@ All three editors start `ymm-lsp` (stdio, no arguments), found on `PATH` and the
 
 ## Highlighting covers
 
-Comments (`~` and `` `block` ``), strings and f-strings with `{expr}` and `:format` parts and `{{ }}` escapes, escapes (`\n`, `\x41`, `\033`), numbers (hex, binary, octal, `_`, exponent, `f` suffix, leading dot), keywords, `and or not nand nor xor nxor is in`, `true false None NoType`, `self super obj`, built-ins and library names, type names, `===` `!==` `:=` `->` `..` `...`, the bitwise `&& || ^^ !! << >>` and their assignments, references `@x` `$x`, `#mode=` pragmas, `#public:` sections, `<<replace>>` macros, and the names after `define function`, `define class`, `inherits` and `let`.
+Comments (`~` and `` `block` ``, shebang), strings and f-strings with `{expr}` and `:format` parts and `{{ }}` escapes, bytes literals `b"..."`, escapes (`\n`, `\x41`, `\033`), numbers (hex, binary, octal, `_`, exponent, `f` suffix, fixed-width suffixes `255u8` `1.5f32` `0xFFu8`, leading dot), every keyword of the lexer (`skip`, `switch`, `case`, `cached`, `omit`, `as`, `and or not nand nor xor nxor is in`, ...), `true false None NoType`, `self super obj`, built-ins and library names, type names (`int float bool str bigint any bytes`, `int8` to `int64`, `uint8` to `uint64`, `byte`, `float32`, `float64`, `list set dict tuple vector function class object`), `===` `!==` `:=` `->` `..` `...` `?`, the bitwise `&& || ^^ !! << >>` and their assignments, the single logical `& | ^ !`, binding modes `@x` `$x` `@const x` (also in `as @const n`), `#mode=strict|dynamic`, `#public:` sections, macros (`<<import>> <<if>> <<elif>> <<else>> <<endif>> <<ifdef>> <<ifndef>> <<endifdef>> <<engrave>> <<replace>> "a" with "b"`), closure capture lists `<<@a, @const b, $c, d>>` (written right after `function`, no space before `<<`), reflection members (`__var_names__`, `__ordered_var_pairs__`, `__super__`, `__mro__`, ...), other dunder hooks, and the names after `define function`, `define class`, `inherits` and `let`.
 
 Limit: Emacs cannot highlight a string quote nested inside an f-string `{...}`; Vim and VS Code can.
 
@@ -111,6 +112,10 @@ Limit: Emacs cannot highlight a string quote nested inside an f-string `{...}`; 
 Open any `.ymm` file. To run it, install `ymm` and call `ymm file.ymm`.
 
 ## 📝 Release Notes
+
+### 1.3.0
+* Grammar brought up to the current language: strict-mode types (fixed-width, `any`, `bytes`, `class`), fixed-width number suffixes, bytes literals, macros and closure capture lists, `@const` / `as @const`, reflection members, `?`. Same for the Neovim syntax file and tree-sitter grammar (multi-line strings, `macro`, `capture_list`, `pragma` tokens) and the Emacs mode.
+* Checks: `tests/tm_test.js` (TextMate scopes), `nvim/scripts/check_corpus.lua` (tree-sitter over a corpus: ERROR nodes, unclassified tokens), `nvim/scripts/check_highlights.lua` (Vim syntax and tree-sitter captures).
 
 ### 1.2.0
 * Language server client for VS Code; new Neovim plugin (`nvim/`) and Emacs mode (`emacs/`).
@@ -126,3 +131,11 @@ Open any `.ymm` file. To run it, install `ymm` and call `ymm file.ymm`.
 
 ---
 *Build with y--*
+## Checking the grammars
+
+    NODE_PATH=<dir with vscode-textmate and vscode-oniguruma> node tests/tm_test.js [dir-with-.ymm-files ...]
+    cc -shared -fPIC -I nvim/tree-sitter-ymm/src nvim/tree-sitter-ymm/src/parser.c -o /tmp/ymm.so
+    nvim --headless -u NONE -l nvim/scripts/check_corpus.lua /tmp/ymm.so <dir|file>...
+    nvim --headless -u NONE -l nvim/scripts/check_highlights.lua /tmp/ymm.so      # from the repo root
+
+After editing `nvim/tree-sitter-ymm/grammar.js` run `tree-sitter generate` in that folder and commit `src/`.
