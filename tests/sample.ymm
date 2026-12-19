@@ -1,0 +1,8 @@
+#mode=strict
+<<ifdef>> DEBUG
+let x: int8 = 255u8
+let b: bytes = b"ab"
+let f = define lambda function<<@a, @const c>>(y: int) -> int: { return y << 2 >> 1 }
+if v is int as @const n: { println(v.__ordered_var_pairs__) }
+if a === b: { x = a && b }
+<<endifdef>>
