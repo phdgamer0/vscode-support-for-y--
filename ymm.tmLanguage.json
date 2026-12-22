@@ -150,6 +150,31 @@
                     }
                 },
                 {
+                    "match": "^\\s*(#module)(?:\\s+([A-Za-z_][A-Za-z0-9_]*))?\\s*(?=~|$)",
+                    "captures": {
+                        "1": {
+                            "name": "keyword.control.directive.ymm"
+                        },
+                        "2": {
+                            "name": "entity.name.namespace.ymm"
+                        }
+                    }
+                },
+                {
+                    "match": "^\\s*(#constraint)\\s+([A-Za-z_][A-Za-z0-9_]*)\\s*(=)",
+                    "captures": {
+                        "1": {
+                            "name": "keyword.control.directive.ymm"
+                        },
+                        "2": {
+                            "name": "entity.name.type.constraint.ymm"
+                        },
+                        "3": {
+                            "name": "keyword.operator.assignment.ymm"
+                        }
+                    }
+                },
+                {
                     "name": "storage.modifier.access.ymm",
                     "match": "#(public|private|protected):"
                 }
@@ -359,6 +384,39 @@
         "keywords": {
             "patterns": [
                 {
+                    "match": "\\b(extern)\\s+(struct)\\b(?:\\s+([A-Za-z_][A-Za-z0-9_]*))?",
+                    "captures": {
+                        "1": {
+                            "name": "storage.modifier.ffi.ymm"
+                        },
+                        "2": {
+                            "name": "storage.type.struct.ymm"
+                        },
+                        "3": {
+                            "name": "entity.name.type.struct.ymm"
+                        }
+                    }
+                },
+                {
+                    "name": "keyword.control.concurrency.ymm",
+                    "match": "(?<!\\.)\\b(spawn|select|when|after|detached)\\b"
+                },
+                {
+                    "match": "\\b(at)\\s+(low|normal|high)\\b",
+                    "captures": {
+                        "1": {
+                            "name": "keyword.control.concurrency.ymm"
+                        },
+                        "2": {
+                            "name": "constant.language.priority.ymm"
+                        }
+                    }
+                },
+                {
+                    "name": "storage.modifier.ffi.ymm",
+                    "match": "(?<!\\.)\\b(extern|has|errno|retained|packed|align)\\b"
+                },
+                {
                     "name": "keyword.control.ymm",
                     "match": "\\b(if|elif|else|switch|case|then|default|do|for|while|skip|try|catch|finally|throw|return|break|continue|omit|assert)\\b"
                 },
@@ -416,7 +474,11 @@
             "patterns": [
                 {
                     "name": "support.type.ymm",
-                    "match": "\\b(int|float|str|string|bool|bigint|any|bytes|list|set|dict|dictionary|tuple|vector|range|pair|object|file|function|lambda|class|int8|int16|int32|int64|uint8|uint16|uint32|uint64|byte|float32|float64)\\b(?!\\s*\\()"
+                    "match": "\\b(int|float|str|string|bool|bigint|any|bytes|list|set|dict|dictionary|tuple|vector|range|pair|object|file|function|lambda|class|int8|int16|int32|int64|uint8|uint16|uint32|uint64|byte|float32|float64|stack_array|span|bitset|ordered_map|ptr|owned_str|callback|num|json|iter|c_char|c_uchar|c_short|c_ushort|c_int|c_uint|c_long|c_ulong|c_longlong|c_ulonglong|c_size|c_ssize|c_wchar|c_float|c_double)\\b(?!\\s*\\()"
+                },
+                {
+                    "name": "support.class.generic.ymm",
+                    "match": "\\b(Channel|Mutex|RwLock|Atomic|Task|Thread)\\b(?=\\s*[\\[.(])"
                 },
                 {
                     "name": "support.class.error.ymm",
@@ -436,7 +498,15 @@
                 },
                 {
                     "name": "support.class.stdlib.ymm",
-                    "match": "\\b(Math|Os|Time|Random|Regex|Serial|System|Events|FileStream|Enum)\\b"
+                    "match": "\\b(Math|Os|Time|Random|Regex|Serial|System|Events|FileStream|Enum|Process|Hash|Encoding|Csv|Json|Itertools|Collections|Ffi|Socket)\\b"
+                },
+                {
+                    "name": "support.class.stdlib.ymm",
+                    "match": "\\b(Deque|DefaultDict|OrderedMap|CappedList|BitSet|FixedArray|Date|DateTime|TimeDelta|Generator)\\b"
+                },
+                {
+                    "name": "support.function.builtin.ymm",
+                    "match": "\\b(yield|sleep|current_task|datetime_now|datetime_at|datetime_parse|datetime_parse_iso)\\b(?=\\s*\\()"
                 },
                 {
                     "name": "support.variable.reflection.ymm",

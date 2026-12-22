@@ -14,6 +14,9 @@ syn match   ymmShebang /\%^#!.*$/
 " ---- pragmas, access sections, macros ----
 syn match ymmPragma /^\s*#mode\s*=\s*\(strict\|dynamic\)\>/ contains=ymmPragmaMode
 syn match ymmPragmaMode /\(=\s*\)\@<=\(strict\|dynamic\)/ contained
+syn match ymmPragma /^\s*#module\>\(\s\+\h\w*\)\=/ contains=ymmModuleName
+syn match ymmModuleName /\(#module\s\+\)\@<=\h\w*/ contained
+syn match ymmPragma /^\s*#constraint\s\+\h\w*/ contains=ymmModuleName
 syn match ymmSection /#\s*\(public\|private\|protected\)\s*:/
 
 " ---- generic names first (later definitions win at the same position) ----
@@ -36,12 +39,20 @@ syn keyword ymmWordOp and or not nand nor xor nxor is in
 syn keyword ymmStorage let define class const cached inherits public private protected delete
 syn keyword ymmFunctionKw function lambda
 syn keyword ymmConstant true false None NoType
+syn match   ymmConcurrency /\(\.\s*\)\@<!\<\(spawn\|select\|when\|after\|detached\)\>/
+syn match   ymmConcurrency /\(\.\s*\)\@<!\<at\ze\s\+\(low\|normal\|high\)\>/
+syn keyword ymmPriority low normal high contained
+syn match   ymmPrioWord /\<at\s\+\zs\(low\|normal\|high\)\>/
+syn match   ymmFfi /\(\.\s*\)\@<!\<\(extern\|has\|errno\|retained\|packed\|align\)\>/
+syn match   ymmFfi /\(\<extern\s\+\)\@<=struct\>/
 syn keyword ymmSelf self super obj
 
 " ---- types and built-ins ----
-syn match ymmType /\<\(int\|float\|str\|string\|bool\|bigint\|any\|bytes\|class\|int8\|int16\|int32\|int64\|uint8\|uint16\|uint32\|uint64\|byte\|float32\|float64\|list\|set\|dict\|dictionary\|tuple\|vector\|range\|pair\|object\|file\|function\|lambda\)\>\(\s*(\)\@!/
+syn match ymmType /\<\(int\|float\|str\|string\|bool\|bigint\|any\|bytes\|class\|int8\|int16\|int32\|int64\|uint8\|uint16\|uint32\|uint64\|byte\|float32\|float64\|stack_array\|span\|bitset\|ordered_map\|ptr\|owned_str\|callback\|num\|json\|iter\|c_char\|c_uchar\|c_short\|c_ushort\|c_int\|c_uint\|c_long\|c_ulong\|c_longlong\|c_ulonglong\|c_size\|c_ssize\|c_wchar\|c_float\|c_double\|list\|set\|dict\|dictionary\|tuple\|vector\|range\|pair\|object\|file\|function\|lambda\)\>\(\s*(\)\@!/
 syn match ymmBuiltin /\<\(bytes\|int8\|int16\|int32\|int64\|uint8\|uint16\|uint32\|uint64\|byte\|float32\|float64\|print\|println\|input\|range\|length\|typeof\|max\|min\|sum\|swap\|exit\|zip\|cppCompile\|isConst\|isLocked\|int\|float\|string\|bool\|bigint\|list\|set\|dict\|tuple\|vector\|pair\)\>\ze\s*(/
-syn keyword ymmStdlib Math Os Time Random Regex Serial System Events FileStream Enum
+syn keyword ymmStdlib Math Os Time Random Regex Serial System Events FileStream Enum Process Hash Encoding Csv Json Itertools Collections Ffi Socket
+syn keyword ymmStdlib Deque DefaultDict OrderedMap CappedList BitSet FixedArray Date DateTime TimeDelta Generator Channel Mutex RwLock Atomic Task Thread
+syn match ymmBuiltin /\<\(yield\|sleep\|current_task\|datetime_now\|datetime_at\|datetime_parse\|datetime_parse_iso\)\>\ze\s*(/
 
 " ---- definition names ----
 syn match ymmClassDef /\(\<define\s\+class\s\+\)\@<=\h\w*/
@@ -81,6 +92,10 @@ hi def link ymmTodo         Todo
 hi def link ymmShebang      PreProc
 hi def link ymmPragma       PreProc
 hi def link ymmPragmaMode   Constant
+hi def link ymmModuleName Identifier
+hi def link ymmConcurrency Keyword
+hi def link ymmPrioWord Constant
+hi def link ymmFfi StorageClass
 hi def link ymmSection      StorageClass
 hi def link ymmMacro        PreProc
 hi def link ymmMacroKw      PreProc

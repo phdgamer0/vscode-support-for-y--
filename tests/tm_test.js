@@ -31,6 +31,18 @@ const CASES = [
   ['let const k = 1', 'const', 'storage.modifier'], ['skip 2', 'skip', 'keyword.control'],
   ['x.__ordered_var_pairs__', '__ordered_var_pairs__', 'support.variable.reflection'],
   ['x.__super__', '__super__', 'support.variable.reflection'], ['x.__to_string__()', '__to_string__', 'support.function.magic'],
+  ['#module geometry', '#module', 'keyword.control.directive'], ['#module geometry', 'geometry', 'entity.name.namespace'],
+  ['#constraint Num = has __plus__', '#constraint', 'keyword.control.directive'], ['#constraint Num = has __plus__', 'has', 'storage.modifier'],
+  ['let t = spawn work(5) at low', 'spawn', 'keyword.control.concurrency'], ['let t = spawn work(5) at low', 'low', 'constant.language.priority'],
+  ['select: {', 'select', 'keyword.control.concurrency'], ['when ch.recv() as job: {', 'when', 'keyword.control.concurrency'],
+  ['after 2.5: {', 'after', 'keyword.control.concurrency'], ['let s = x.after("k")', 'after', 'entity.name.function.call'],
+  ['spawn detached<<@log>>: {', 'detached', 'keyword.control.concurrency'],
+  ['extern "m" | "alt": {', 'extern', 'storage.modifier.ffi'], ['extern struct Vec2: {', 'struct', 'storage.type.struct'],
+  ['extern struct Vec2: {', 'Vec2', 'entity.name.type.struct'], ['define function f() -> int32 errno', 'errno', 'storage.modifier.ffi'],
+  ['let a: stack_array[int, 4] = [1]', 'stack_array', 'support.type'], ['x: span[int]', 'span', 'support.type'],
+  ['x: c_size', 'c_size', 'support.type'], ['x: owned_str', 'owned_str', 'support.type'], ['let m: ordered_map[str, int]', 'ordered_map', 'support.type'],
+  ['let c = Channel[int](8)', 'Channel', 'support.class.generic'], ['let a = Atomic[int8](1)', 'Atomic', 'support.class.generic'],
+  ['import Process, Json from Collections', 'Process', 'support.class.stdlib'], ['let d = Deque[int]()', 'Deque', 'support.class.stdlib'],
   ['~ a comment', '~ a comment', 'comment.line'], ['f"v={x:>5}"', 'x', 'variable'],
 ];
 

@@ -1,0 +1,7 @@
+#mode=strict
+#module module_geometry
+~ A module is imported, never run: import area from "module_geometry.ymm"
+#public:
+define function area(const w: int, const h: int) -> int: { return w * h }
+#private:
+define function helper() -> int: { return 1 }

@@ -6,3 +6,11 @@ let f = define lambda function<<@a, @const c>>(y: int) -> int: { return y << 2 >
 if v is int as @const n: { println(v.__ordered_var_pairs__) }
 if a === b: { x = a && b }
 <<endifdef>>
+#module module_geometry
+#constraint Num = has __plus__, __minus__
+extern struct Vec2: { x: float32  y: float32 }
+extern "m" | "libm.so.6": { define function cos(x: c_double) -> c_double errno }
+let t = spawn work(5) at low
+select: { when ch.recv() as job: { go(job) } after 2.5: { stop() } }
+let a: stack_array[int, 4] = [1, 2, 3, 4]
+define function f[T: has __plus__](x: T) -> T: { return x.after("k") }

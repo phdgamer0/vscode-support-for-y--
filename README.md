@@ -58,10 +58,10 @@ yenv install editors
 
 ```
 npm install && npx tsc -p . && npx @vscode/vsce package
-code --install-extension y-minus-minus-1.3.0.vsix
+code --install-extension y-minus-minus-1.4.0.vsix
 ```
 
-If packaging is not possible, run `npm install --omit=dev && npx tsc -p .` and copy the whole folder to `~/.vscode/extensions/y-minus-minus-1.3.0/`.
+If packaging is not possible, run `npm install --omit=dev && npx tsc -p .` and copy the whole folder to `~/.vscode/extensions/y-minus-minus-1.4.0/`.
 
 **Neovim.** Copy `nvim/` to `~/.local/share/nvim/site/pack/ymm/start/ymm/`. Optional, in `init.lua`:
 
@@ -113,6 +113,11 @@ Open any `.ymm` file. To run it, install `ymm` and call `ymm file.ymm`.
 
 ## 📝 Release Notes
 
+### 1.4.0
+* Grammar for the syntax added since 1.3.0: `#module [name]`, `#constraint Name = has ...`, top-level `#public:` / `#private:`; generics words (`has`); concurrency (`spawn`, `detached`, `select` / `when` / `after`, `at low|normal|high`, `Channel Mutex RwLock Atomic Task Thread`); FFI (`extern "lib" | "alt":`, `extern struct`, `errno`, `retained`, `packed`, `align`, `owned_str`, `ptr`, `callback`, `c_char` .. `c_double`, `Ffi`); native types (`stack_array span bitset ordered_map`); stdlib modules (`Process Hash Encoding Csv Json Itertools Collections Socket`, `Deque DefaultDict OrderedMap CappedList BitSet FixedArray Date DateTime TimeDelta Generator`). A keyword after a dot (`s.after(x)`) stays a method name.
+* Same for the Neovim syntax file and highlight queries (the tree-sitter parser is unchanged: the new words are identifiers there, matched by name) and the Emacs mode.
+* `npm test` runs the scope assertions; examples `new_syntax.ymm` and `module_geometry.ymm`.
+
 ### 1.3.0
 * Grammar brought up to the current language: strict-mode types (fixed-width, `any`, `bytes`, `class`), fixed-width number suffixes, bytes literals, macros and closure capture lists, `@const` / `as @const`, reflection members, `?`. Same for the Neovim syntax file and tree-sitter grammar (multi-line strings, `macro`, `capture_list`, `pragma` tokens) and the Emacs mode.
 * Checks: `tests/tm_test.js` (TextMate scopes), `nvim/scripts/check_corpus.lua` (tree-sitter over a corpus: ERROR nodes, unclassified tokens), `nvim/scripts/check_highlights.lua` (Vim syntax and tree-sitter captures).
@@ -133,7 +138,7 @@ Open any `.ymm` file. To run it, install `ymm` and call `ymm file.ymm`.
 *Build with y--*
 ## Checking the grammars
 
-    NODE_PATH=<dir with vscode-textmate and vscode-oniguruma> node tests/tm_test.js [dir-with-.ymm-files ...]
+    npm install && npm test        # or: NODE_PATH=<dir with vscode-textmate and vscode-oniguruma> node tests/tm_test.js [dir-with-.ymm-files ...]
     cc -shared -fPIC -I nvim/tree-sitter-ymm/src nvim/tree-sitter-ymm/src/parser.c -o /tmp/ymm.so
     nvim --headless -u NONE -l nvim/scripts/check_corpus.lua /tmp/ymm.so <dir|file>...
     nvim --headless -u NONE -l nvim/scripts/check_highlights.lua /tmp/ymm.so      # from the repo root

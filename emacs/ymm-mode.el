@@ -1,6 +1,6 @@
 ;;; ymm-mode.el --- Major mode for y-- (.ymm) files  -*- lexical-binding: t; -*-
 
-;; Version: 1.3.0
+;; Version: 1.4.0
 ;; Package-Requires: ((emacs "27.1"))
 ;; Keywords: languages
 ;; URL: https://github.com/phdgamer0/vscode-support-for-y--
@@ -76,7 +76,15 @@ Empty means: search `exec-path', then ~/.yenv/bin/ymm-lsp."
 (defconst ymm--types
   '("int" "float" "str" "string" "bool" "bigint" "list" "set" "dict" "dictionary"
     "tuple" "vector" "range" "pair" "object" "file" "any" "bytes" "class" "byte"
-    "int8" "int16" "int32" "int64" "uint8" "uint16" "uint32" "uint64" "float32" "float64"))
+    "int8" "int16" "int32" "int64" "uint8" "uint16" "uint32" "uint64" "float32" "float64"
+    "stack_array" "span" "bitset" "ordered_map" "ptr" "owned_str" "callback" "num" "json" "iter"
+    "c_char" "c_uchar" "c_short" "c_ushort" "c_int" "c_uint" "c_long" "c_ulong" "c_longlong"
+    "c_ulonglong" "c_size" "c_ssize" "c_wchar" "c_float" "c_double"
+    "Channel" "Mutex" "RwLock" "Atomic" "Task" "Thread"))
+
+(defconst ymm--concurrency '("spawn" "select" "when" "after" "detached"))
+
+(defconst ymm--ffi '("extern" "has" "errno" "retained" "packed" "align"))
 
 (defconst ymm--builtins
   '("print" "println" "input" "range" "length" "typeof" "max" "min" "sum" "swap"
@@ -85,7 +93,10 @@ Empty means: search `exec-path', then ~/.yenv/bin/ymm-lsp."
     "int8" "int16" "int32" "int64" "uint8" "uint16" "uint32" "uint64" "float32" "float64"))
 
 (defconst ymm--stdlib
-  '("Math" "Os" "Time" "Random" "Regex" "Serial" "System" "Events" "FileStream" "Enum"))
+  '("Math" "Os" "Time" "Random" "Regex" "Serial" "System" "Events" "FileStream" "Enum"
+    "Process" "Hash" "Encoding" "Csv" "Json" "Itertools" "Collections" "Ffi" "Socket"
+    "Deque" "DefaultDict" "OrderedMap" "CappedList" "BitSet" "FixedArray" "Date" "DateTime"
+    "TimeDelta" "Generator"))
 
 (defconst ymm--ident "[A-Za-z_][A-Za-z0-9_]*")
 
@@ -115,6 +126,10 @@ Group 0 is the whole {...}, group 2 an optional :format-spec."
   `(;; #mode=strict and the access sections
     ("^[ \t]*\\(#mode\\)[ \t]*\\(=\\)[ \t]*\\(strict\\|dynamic\\)\\_>"
      (1 font-lock-preprocessor-face) (2 font-lock-keyword-face) (3 font-lock-constant-face))
+    ("^[ \t]*\\(#module\\)\\(?:[ \t]+\\([A-Za-z_][A-Za-z0-9_]*\\)\\)?"
+     (1 font-lock-preprocessor-face) (2 font-lock-type-face nil t))
+    ("^[ \t]*\\(#constraint\\)[ \t]+\\([A-Za-z_][A-Za-z0-9_]*\\)"
+     (1 font-lock-preprocessor-face) (2 font-lock-type-face))
     ("#[ \t]*\\(public\\|private\\|protected\\)[ \t]*:" 0 font-lock-builtin-face)
     ;; <<replace>> "a" with "b"
     ("\\(<<replace>>\\)[ \t]*\"[^\"\n]*\"[ \t]*\\(with\\)" (1 font-lock-preprocessor-face) (2 font-lock-preprocessor-face))
@@ -133,6 +148,9 @@ Group 0 is the whole {...}, group 2 an optional :format-spec."
     (,(concat "\\_<let[ \t]+\\(?:const[ \t]+\\)?\\(?:\\(?:self\\|obj\\)\\.\\)?\\(" ymm--ident "\\)")
      1 font-lock-variable-name-face)
     ;; keywords, constants, types
+    ("\\(?:^\\|[^.[:alnum:]_]\\)\\(at\\)[ \t]+\\(low\\|normal\\|high\\)\\_>" (1 font-lock-keyword-face) (2 font-lock-constant-face))
+    ("\\_<extern[ \t]+\\(struct\\)\\(?:[ \t]+\\([A-Za-z_][A-Za-z0-9_]*\\)\\)?" (1 font-lock-keyword-face) (2 font-lock-type-face nil t))
+    (,(concat "\\(?:^\\|[^.[:alnum:]_]\\)" (regexp-opt (append ymm--concurrency ymm--ffi) 'symbols)) 1 font-lock-keyword-face)
     (,(regexp-opt ymm--keywords 'symbols) . font-lock-keyword-face)
     (,(regexp-opt ymm--word-operators 'symbols) . font-lock-keyword-face)
     (,(regexp-opt ymm--storage 'symbols) . font-lock-keyword-face)
