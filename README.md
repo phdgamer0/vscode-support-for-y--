@@ -58,10 +58,10 @@ yenv install editors
 
 ```
 npm install && npx tsc -p . && npx @vscode/vsce package
-code --install-extension y-minus-minus-1.4.0.vsix
+code --install-extension y-minus-minus-1.5.0.vsix
 ```
 
-If packaging is not possible, run `npm install --omit=dev && npx tsc -p .` and copy the whole folder to `~/.vscode/extensions/y-minus-minus-1.4.0/`.
+If packaging is not possible, run `npm install --omit=dev && npx tsc -p .` and copy the whole folder to `~/.vscode/extensions/y-minus-minus-1.5.0/`.
 
 **Neovim.** Copy `nvim/` to `~/.local/share/nvim/site/pack/ymm/start/ymm/`. Optional, in `init.lua`:
 
@@ -113,6 +113,11 @@ Open any `.ymm` file. To run it, install `ymm` and call `ymm file.ymm`.
 
 ## 📝 Release Notes
 
+### 1.5.0
+* `let weak self.parent: Node | None = None` and `let acyclic self.next: ...`: `weak` / `acyclic` are colored as modifiers only after `let` (or `let const`) and before `self.` / `obj.`; `let weak = 3` and `weak + 1` stay ordinary names.
+* Named arguments `f(%name = value)`: the `%` and the name (a parameter) are colored at the start of an argument (after `(` or `,` or at a line start). `a % b`, `x %y`, `x %= 2` and `%` inside strings and format strings stay as they were. (Neovim tree-sitter: only after `(` or `,` on the same line; a name at a line start is not colored there.)
+* The built-ins `eprint` and `eprintln` (and `abs round clamp divmod all any chr ord enumerate repr reversed sorted`) are colored as functions.
+* Snippets `weak`, `acyclic`, `named`. Same for the Neovim syntax file and highlight queries and the Emacs mode (the Emacs part is untested: no Emacs where it was written). Checks and the example `examples/weak_and_named.ymm` extended.
 ### 1.4.0
 * Grammar for the syntax added since 1.3.0: `#module [name]`, `#constraint Name = has ...`, top-level `#public:` / `#private:`; generics words (`has`); concurrency (`spawn`, `detached`, `select` / `when` / `after`, `at low|normal|high`, `Channel Mutex RwLock Atomic Task Thread`); FFI (`extern "lib" | "alt":`, `extern struct`, `errno`, `retained`, `packed`, `align`, `owned_str`, `ptr`, `callback`, `c_char` .. `c_double`, `Ffi`); native types (`stack_array span bitset ordered_map`); stdlib modules (`Process Hash Encoding Csv Json Itertools Collections Socket`, `Deque DefaultDict OrderedMap CappedList BitSet FixedArray Date DateTime TimeDelta Generator`). A keyword after a dot (`s.after(x)`) stays a method name.
 * Same for the Neovim syntax file and highlight queries (the tree-sitter parser is unchanged: the new words are identifiers there, matched by name) and the Emacs mode.

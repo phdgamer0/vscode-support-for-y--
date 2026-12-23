@@ -152,5 +152,26 @@
          "println(${0:1})"
       ],
       "description": "println"
+   },
+   "Weak Field": {
+      "prefix": "weak",
+      "body": [
+         "let weak self.${1:parent}: ${2:Node} | None = None"
+      ],
+      "description": "A field that does not keep its object alive; reads None once the object is gone"
+   },
+   "Acyclic Field": {
+      "prefix": "acyclic",
+      "body": [
+         "let acyclic self.${1:next}: ${2:Node} | None = None"
+      ],
+      "description": "A promise that no reference cycle is built through this field (silences W0050)"
+   },
+   "Named Argument": {
+      "prefix": "named",
+      "body": [
+         "%${1:name} = ${2:value}"
+      ],
+      "description": "A named argument: f(%name = value)"
    }
 }

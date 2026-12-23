@@ -1,6 +1,6 @@
 ;;; ymm-mode.el --- Major mode for y-- (.ymm) files  -*- lexical-binding: t; -*-
 
-;; Version: 1.4.0
+;; Version: 1.5.0
 ;; Package-Requires: ((emacs "27.1"))
 ;; Keywords: languages
 ;; URL: https://github.com/phdgamer0/vscode-support-for-y--
@@ -88,7 +88,8 @@ Empty means: search `exec-path', then ~/.yenv/bin/ymm-lsp."
 
 (defconst ymm--builtins
   '("print" "println" "input" "range" "length" "typeof" "max" "min" "sum" "swap"
-    "exit" "zip" "cppCompile" "isConst" "isLocked" "int" "float" "string" "bool"
+    "exit" "zip" "eprint" "eprintln" "abs" "round" "clamp" "divmod" "all" "any"
+    "chr" "ord" "enumerate" "repr" "reversed" "sorted" "cppCompile" "isConst" "isLocked" "int" "float" "string" "bool"
     "bigint" "list" "set" "dict" "tuple" "vector" "pair" "bytes" "byte"
     "int8" "int16" "int32" "int64" "uint8" "uint16" "uint32" "uint64" "float32" "float64"))
 
@@ -145,6 +146,10 @@ Group 0 is the whole {...}, group 2 an optional :format-spec."
     (,(concat "\\_<inherits[ \t]+\\(" ymm--ident "\\)") 1 font-lock-type-face)
     (,(concat "\\_<define[ \t]+\\(?:\\(?:cached\\|lambda\\|const\\)[ \t]+\\)*function[ \t]+\\(" ymm--ident "\\)")
      1 font-lock-function-name-face)
+    ;; `let weak self.x` / `let acyclic obj.x`: modifiers only here; elsewhere ordinary names
+    ("\\_<let[ \t]+\\(?:const[ \t]+\\)?\\(weak\\|acyclic\\)[ \t]+\\(?:self\\|obj\\)\\." 1 font-lock-keyword-face)
+    ;; named argument `f(%name = value)`: the % counts at the start of an argument (after ( or , or at a line start); a % between operands is modulo
+    ("\\(?:^\\|[(,]\\)[ \t]*\\(%\\)\\([A-Za-z_][A-Za-z0-9_]*\\)[ \t]*=[^=]" (1 font-lock-negation-char-face) (2 font-lock-variable-name-face))
     (,(concat "\\_<let[ \t]+\\(?:const[ \t]+\\)?\\(?:\\(?:self\\|obj\\)\\.\\)?\\(" ymm--ident "\\)")
      1 font-lock-variable-name-face)
     ;; keywords, constants, types

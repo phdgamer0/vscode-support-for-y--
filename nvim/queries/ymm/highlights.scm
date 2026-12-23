@@ -11,7 +11,7 @@
     "c_char" "c_uchar" "c_short" "c_ushort" "c_int" "c_uint" "c_long" "c_ulong" "c_longlong" "c_ulonglong" "c_size" "c_ssize" "c_wchar" "c_float" "c_double"))
 ((identifier) @function.call . "(")
 ((identifier) @function.builtin . "("
-  (#any-of? @function.builtin "print" "println" "input" "range" "length" "typeof" "max" "min" "sum" "swap" "exit" "zip"))
+  (#any-of? @function.builtin "print" "println" "input" "range" "length" "typeof" "max" "min" "sum" "swap" "exit" "zip" "eprint" "eprintln" "abs" "round" "clamp" "divmod" "all" "any" "chr" "ord" "enumerate" "repr" "reversed" "sorted"))
 ((identifier) @module . "." (#match? @module "^[A-Z]"))
 ("." . (identifier) @property)
 ("." . (identifier) @function.method.call . "(")
@@ -50,4 +50,10 @@
 (operator) @operator
 ["(" ")" "[" "]" "{" "}"] @punctuation.bracket
 ["," ":" "." ";"] @punctuation.delimiter
-
+; `let weak self.x` / `let acyclic obj.x`: modifiers only here, elsewhere ordinary names
+("let" . (identifier) @keyword.modifier . "self" (#any-of? @keyword.modifier "weak" "acyclic"))
+("const" . (identifier) @keyword.modifier . "self" (#any-of? @keyword.modifier "weak" "acyclic"))
+("let" . (identifier) @keyword.modifier . (identifier) @_o (#any-of? @keyword.modifier "weak" "acyclic") (#eq? @_o "obj"))
+("const" . (identifier) @keyword.modifier . (identifier) @_o (#any-of? @keyword.modifier "weak" "acyclic") (#eq? @_o "obj"))
+; named argument `f(%name = value)`: the % right after ( or , and a name and =; `a %b` stays modulo
+(["(" ","] . (operator) @operator . (identifier) @variable.parameter . (operator) @_eq (#eq? @operator "%") (#eq? @_eq "="))

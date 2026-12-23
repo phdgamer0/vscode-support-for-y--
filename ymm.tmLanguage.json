@@ -360,7 +360,8 @@
                     }
                 },
                 {
-                    "match": "\\b(let)\\s+((?:const\\s+)?)(?:(self|obj)(\\.))?([A-Za-z_][A-Za-z0-9_]*)",
+                    "comment": "let [const] [weak|acyclic] [self.|obj.]name: weak and acyclic are modifiers only before self./obj.",
+                    "match": "\\b(let)\\s+((?:const\\s+)?)(?:(weak|acyclic)\\s+(?=(?:self|obj)\\s*\\.))?(?:(self|obj)(\\.))?([A-Za-z_][A-Za-z0-9_]*)",
                     "captures": {
                         "1": {
                             "name": "storage.type.ymm"
@@ -369,12 +370,15 @@
                             "name": "storage.modifier.ymm"
                         },
                         "3": {
-                            "name": "variable.language.ymm"
+                            "name": "storage.modifier.field.ymm"
                         },
                         "4": {
-                            "name": "punctuation.accessor.ymm"
+                            "name": "variable.language.ymm"
                         },
                         "5": {
+                            "name": "punctuation.accessor.ymm"
+                        },
+                        "6": {
                             "name": "variable.other.declaration.ymm"
                         }
                     }
@@ -383,6 +387,18 @@
         },
         "keywords": {
             "patterns": [
+                {
+                    "comment": "named argument: `f(%name = value)`; `%` is a named-argument mark only at the start of an argument, a % between operands stays modulo",
+                    "match": "(?:(?<=\\()|(?<=,)|^)\\s*(%)([A-Za-z_][A-Za-z0-9_]*)(?=\\s*=(?!=))",
+                    "captures": {
+                        "1": {
+                            "name": "keyword.operator.named-argument.ymm"
+                        },
+                        "2": {
+                            "name": "variable.parameter.named.ymm"
+                        }
+                    }
+                },
                 {
                     "match": "\\b(extern)\\s+(struct)\\b(?:\\s+([A-Za-z_][A-Za-z0-9_]*))?",
                     "captures": {
@@ -494,7 +510,7 @@
                 },
                 {
                     "name": "support.function.builtin.ymm",
-                    "match": "\\b(print|println|input|range|length|typeof|max|min|sum|swap|exit|zip|cppCompile|isConst|isLocked|int|float|string|bool|bigint|list|set|dict|tuple|vector|pair|bytes|int8|int16|int32|int64|uint8|uint16|uint32|uint64|byte|float32|float64)\\b(?=\\s*\\()"
+                    "match": "\\b(print|println|input|range|length|typeof|max|min|sum|swap|exit|zip|eprint|eprintln|abs|round|clamp|divmod|all|any|chr|ord|enumerate|repr|reversed|sorted|cppCompile|isConst|isLocked|int|float|string|bool|bigint|list|set|dict|tuple|vector|pair|bytes|int8|int16|int32|int64|uint8|uint16|uint32|uint64|byte|float32|float64)\\b(?=\\s*\\()"
                 },
                 {
                     "name": "support.class.stdlib.ymm",

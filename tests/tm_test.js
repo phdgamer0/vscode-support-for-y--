@@ -43,6 +43,15 @@ const CASES = [
   ['x: c_size', 'c_size', 'support.type'], ['x: owned_str', 'owned_str', 'support.type'], ['let m: ordered_map[str, int]', 'ordered_map', 'support.type'],
   ['let c = Channel[int](8)', 'Channel', 'support.class.generic'], ['let a = Atomic[int8](1)', 'Atomic', 'support.class.generic'],
   ['import Process, Json from Collections', 'Process', 'support.class.stdlib'], ['let d = Deque[int]()', 'Deque', 'support.class.stdlib'],
+  ['let weak self.parent: Node | None = None', 'weak', 'storage.modifier.field'], ['let acyclic self.next: Node | None = None', 'acyclic', 'storage.modifier.field'],
+  ['let const weak self.p: N | None = None', 'weak', 'storage.modifier.field'], ['let acyclic obj.next: N | None = None', 'acyclic', 'storage.modifier.field'],
+  ['let weak = 3', 'weak', 'variable.other.declaration'], ['x = weak + acyclic', 'weak', 'variable'],
+  ['eprint("a")', 'eprint', 'support.function.builtin'], ['eprintln("a")', 'eprintln', 'support.function.builtin'],
+  ['f(%size = 3)', 'size', 'variable.parameter.named'], ['f(a, %size = 3)', 'size', 'variable.parameter.named'], ['f(%size = 3)', '%', 'keyword.operator.named-argument'],
+  ['"a,b".replace(%old = ",", %new = ";")', 'new', 'variable.parameter.named'], ['    %depth = 2, %x = 1)', 'depth', 'variable.parameter.named'],
+  ['let z = a % b', '%', 'keyword.operator.arithmetic'], ['let z = a %b', '%', 'keyword.operator.arithmetic'], ['let z = f(a %b)', '%', 'keyword.operator.arithmetic'],
+  ['let z = f(a, b %c)', '%', 'keyword.operator.arithmetic'], ['x %= 3', '%=', 'keyword.operator.assignment'],
+  ['f"{a %b} %c = 1"', 'b', 'variable'], ['let s = "%size = 3"', '%size = 3', 'string'],
   ['~ a comment', '~ a comment', 'comment.line'], ['f"v={x:>5}"', 'x', 'variable'],
 ];
 

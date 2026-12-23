@@ -14,3 +14,6 @@ let t = spawn work(5) at low
 select: { when ch.recv() as job: { go(job) } after 2.5: { stop() } }
 let a: stack_array[int, 4] = [1, 2, 3, 4]
 define function f[T: has __plus__](x: T) -> T: { return x.after("k") }
+define class Node: { #public: define function __construct__() -> object: { let weak self.parent: Node | None = None  let acyclic self.next: Node | None = None }  #private: #protected: }
+let weak = 3
+println("a,b".replace(%old = ",", %new = ";"))  eprintln(7 %2)  let z = f(a, b %c)

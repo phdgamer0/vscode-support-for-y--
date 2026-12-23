@@ -49,7 +49,7 @@ syn keyword ymmSelf self super obj
 
 " ---- types and built-ins ----
 syn match ymmType /\<\(int\|float\|str\|string\|bool\|bigint\|any\|bytes\|class\|int8\|int16\|int32\|int64\|uint8\|uint16\|uint32\|uint64\|byte\|float32\|float64\|stack_array\|span\|bitset\|ordered_map\|ptr\|owned_str\|callback\|num\|json\|iter\|c_char\|c_uchar\|c_short\|c_ushort\|c_int\|c_uint\|c_long\|c_ulong\|c_longlong\|c_ulonglong\|c_size\|c_ssize\|c_wchar\|c_float\|c_double\|list\|set\|dict\|dictionary\|tuple\|vector\|range\|pair\|object\|file\|function\|lambda\)\>\(\s*(\)\@!/
-syn match ymmBuiltin /\<\(bytes\|int8\|int16\|int32\|int64\|uint8\|uint16\|uint32\|uint64\|byte\|float32\|float64\|print\|println\|input\|range\|length\|typeof\|max\|min\|sum\|swap\|exit\|zip\|cppCompile\|isConst\|isLocked\|int\|float\|string\|bool\|bigint\|list\|set\|dict\|tuple\|vector\|pair\)\>\ze\s*(/
+syn match ymmBuiltin /\<\(bytes\|int8\|int16\|int32\|int64\|uint8\|uint16\|uint32\|uint64\|byte\|float32\|float64\|print\|println\|input\|range\|length\|typeof\|max\|min\|sum\|swap\|exit\|zip\|eprint\|eprintln\|abs\|round\|clamp\|divmod\|all\|any\|chr\|ord\|enumerate\|repr\|reversed\|sorted\|cppCompile\|isConst\|isLocked\|int\|float\|string\|bool\|bigint\|list\|set\|dict\|tuple\|vector\|pair\)\>\ze\s*(/
 syn keyword ymmStdlib Math Os Time Random Regex Serial System Events FileStream Enum Process Hash Encoding Csv Json Itertools Collections Ffi Socket
 syn keyword ymmStdlib Deque DefaultDict OrderedMap CappedList BitSet FixedArray Date DateTime TimeDelta Generator Channel Mutex RwLock Atomic Task Thread
 syn match ymmBuiltin /\<\(yield\|sleep\|current_task\|datetime_now\|datetime_at\|datetime_parse\|datetime_parse_iso\)\>\ze\s*(/
@@ -63,8 +63,13 @@ syn match ymmVarDecl /\(\<let\s\+\%(const\s\+\)\=\%(\%(self\|obj\)\.\)\=\)\@<=\h
 syn match ymmMagic /\<__\w\+__\>/
 syn match ymmReflect /\<__\(var_names\|ordered_var_names\|ordered_var_pairs\|var_reverse_pairs\|var_values\|var_pairs\|var_count\|variable_names\|variable_pairs\|function_names\|function_count\|all_names\|all_count\|class_name\|parents\|mro\|super\|fields\)__\>/
 
+" ---- field modifiers: `let weak self.x`, `let acyclic obj.x`; anywhere else these are ordinary names ----
+syn match ymmFieldMod /\(\<let\s\+\%(const\s\+\)\=\)\@<=\(weak\|acyclic\)\>\ze\s\+\(self\|obj\)\s*\./
+
 " ---- operators ----
 syn match ymmOperator /->\|\.\.\.\=\|&&=\|||=\|\^\^=\|!!=\|<<=\|>>=\|:=\|+=\|-=\|\*\*=\|\/\/=\|\*=\|\/=\|%=\|&=\||=\|\^=\|===\|!==\|==\|!=\|<=\|>=\|&&\|||\|\^\^\|!!\|<<\|>>\|++\|--\|\*\*\|\/\/\|[-+*/%<>=&|^!]/
+" named argument `f(%name = value)`: the % counts only at the start of an argument (after ( or , or at a line start), a % between operands is modulo
+syn match ymmNamedArg /\%(^\|[(,]\)\s*\zs%\h\w*\ze\s*=\%(=\)\@!/
 syn match ymmRef /[@$]\ze[A-Za-z_(\[{]/
 syn match ymmConstMode /[@$]\zsconst\>/
 
@@ -126,6 +131,8 @@ hi def link ymmFuncDef      Function
 hi def link ymmVarDecl      Identifier
 hi def link ymmOperator     Operator
 hi def link ymmRef          Operator
+hi def link ymmFieldMod     StorageClass
+hi def link ymmNamedArg     Special
 hi def link ymmEscape       SpecialChar
 hi def link ymmBraceEsc     SpecialChar
 hi def link ymmString       String

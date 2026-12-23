@@ -1,0 +1,28 @@
+#mode=strict
+~ weak and acyclic fields, named arguments, eprint
+
+define class Node: {
+   #public:
+      define function __construct__(name: str) -> object: {
+         let self.name: str = name
+         let weak self.parent: Node | None = None      ~ does not keep the parent alive
+         let self.kids: list[Node] = []
+         let acyclic self.next: Node | None = None     ~ no circle is built through this field
+      }
+   #protected:
+   #private:
+}
+
+define function box(const w: int, const h: int = 2, const depth: int = 3) -> int: {
+   return w * h * depth
+}
+
+define function main() -> None: {
+   let const weak: int = 7                                         ~ an ordinary name
+   println(box(%h = 5, %w = 2))
+   println("a,b".replace(%old = ",", %new = ";"))
+   println(round(2.567, %digits = 1))
+   println(weak % 4)                                    ~ modulo
+   println(weak %4)
+   eprintln(f"{weak %3} done")
+}
